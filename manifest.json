@@ -1,0 +1,10 @@
+{
+  "name": "The Anarchy \u2014 Digital Companion App",
+  "short_name": "The Anarchy",
+  "description": "Offline digital player sheet, combat engine, and rules guide for The Anarchy board game.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eaddcf",
+  "theme_color": "#5a3d2b",
+  "orientation": "portrait-primary"
+}

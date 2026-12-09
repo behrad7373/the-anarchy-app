@@ -6,316 +6,37 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="The Anarchy">
-    <meta name="theme-color" content="#5a3d2b">
+    <meta name="theme-color" content="#6b4728">
     <link rel="manifest" href="manifest.json">
-    <title>The Anarchy - Digital App (v0.8)</title>
-    <style>
-        /* === INSERT ZONE A: CSS STYLES HERE === */
-	:root {
-            --bg-color: #eaddcf;
-            --panel-bg: #ffffff;
-            --primary: #5a3d2b;
-            --secondary: #3b5c4a;
-            --danger: #8c2626;
-            --warning: #d99a29;
-            --text-main: #333333;
-            --border-light: #eeeeee;
-        }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-color); color: var(--text-main); padding: 20px; max-width: 1000px; margin: auto; }
-        h2 { border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 0; display: flex; justify-content: space-between; align-items: center;}
-        h3 { margin-top: 0; border-bottom: 1px solid var(--primary); padding-bottom: 5px; font-size: 1.1em; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .panel { background: var(--panel-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .btn { background: var(--primary); color: #fff; border: none; padding: 8px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-right: 5px; transition: opacity 0.2s; }
-        .btn:hover { opacity: 0.9; }
-        .btn:disabled { background: #cccccc; cursor: not-allowed; }
-        .btn-undo { background: var(--warning); color: #fff; }
-        .btn-reset { background: var(--danger); color: #fff; }
-        
-        .resource-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border-light); }
-        .resource-name { font-weight: bold; width: 120px; text-transform: capitalize; }
-        
-        .track-container { display: flex; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 5px;}
-        .track-name { font-weight: bold; width: 150px; text-transform: uppercase; font-size: 0.85em; }
-        .track-box { width: 35px; height: 35px; border: 2px solid var(--primary); display: flex; justify-content: center; align-items: center; font-size: 0.7em; font-weight: bold; text-align: center; color: var(--primary); background-color: #f9f4ef; transition: 0.2s; }
-        .filled { background-color: var(--primary); color: #fff; }
-        
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
-        .tab-btn { background: #ccc; color: #333; border: none; padding: 10px 20px; font-weight: bold; border-radius: 4px 4px 0 0; cursor: pointer; }
-        .tab-btn.active { background: var(--primary); color: #fff; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: #fff; padding: 25px; border-radius: 8px; max-width: 500px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;}
-        .modal-content h3 { margin-top: 0; }
-        .path-select { width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc; font-size: 1em; }
-        
-        .counter-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .counter-controls { display: flex; align-items: center; gap: 10px; }
-        .counter-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--secondary); color: white; font-weight: bold; cursor: pointer; font-size: 1.2em; line-height: 1; display:flex; justify-content:center; align-items:center; }
-        .counter-val { font-weight: bold; width: 20px; text-align: center; }
-        .modal-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
-        
-        .log { background: #222; color: #00ff00; padding: 10px; font-family: monospace; font-size: 0.9em; height: 120px; overflow-y: scroll; border-radius: 4px; }
-        .mg-btn { width: 100%; margin-bottom: 10px; padding: 12px; font-size: 1em; background: var(--secondary); }
-        .brew-cell { width: 50px; height: 50px; border: 1px solid #ccc; display: flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; user-select: none; }
-        .brew-cell.active { background: var(--primary); color: white; }
-
-	/* === MOBILE RESPONSIVENESS === */
-        @media (max-width: 768px) {
-            /* Stack main grids vertically */
-            .grid, .grid[style*="grid-template-columns"] { 
-                grid-template-columns: 1fr !important; 
-            }
-            
-            /* Make tabs wrap and fill the screen */
-            .tabs { 
-                flex-wrap: wrap; 
-                border-bottom: none; 
-            }
-            .tab-btn { 
-                flex: 1 1 45%; 
-                margin-bottom: 5px; 
-                border-radius: 4px; 
-                text-align: center;
-                padding: 12px 5px;
-            }
-
-            /* Ensure Track boxes don't overflow the screen */
-            .track-container > div:last-child {
-                justify-content: flex-start;
-            }
-
-            /* Adjust modals to fit narrow screens */
-            .modal-content { 
-                width: 90%; 
-                padding: 15px; 
-                margin: 10px;
-            }
-            
-            /* Stack specific mini-game and attack grids */
-            div[style*="grid-template-columns: repeat(4, 1fr)"],
-            div[style*="grid-template-columns: repeat(3, 1fr)"] {
-                grid-template-columns: 1fr 1fr !important;
-            }
-
-            /* Adjust the Setup Grid to fit */
-            div[style*="grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;"] {
-                grid-template-columns: 1fr 1fr !important;
-            }
-
-            h2 { flex-direction: column; align-items: flex-start; gap: 10px; }
-            h2 div { width: 100%; display: flex; justify-content: space-between; }
-        }
-
-        /* === iOS TOUCH, HEADER & CHAPEL IMPROVEMENTS === */
-        button, .btn, .counter-btn, .tab-btn, .track-box, .brew-cell, .chapel-slot {
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .header-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        #gameControlBtns {
-            display: inline-flex;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-        .btn-rules {
-            background: var(--secondary);
-            color: #fff;
-        }
-
-        /* === CHAPEL ANY-ORDER SLOTS === */
-        .chapel-level-card {
-            background: #fff;
-            border: 1px solid #cbbba8;
-            border-radius: 6px;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-        .chapel-slots-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            margin-top: 6px;
-        }
-        .chapel-slot {
-            padding: 7px 12px;
-            border: 2px solid var(--primary);
-            border-radius: 4px;
-            background: #f9f4ef;
-            color: var(--primary);
-            font-weight: bold;
-            font-size: 0.85em;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .chapel-slot.available {
-            border-color: var(--warning);
-            background: #fff;
-            box-shadow: 0 0 5px var(--warning);
-        }
-        .chapel-slot.filled {
-            background: var(--primary);
-            color: #fff;
-            cursor: default;
-            box-shadow: none;
-        }
-        .chapel-reward-badge {
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 0.8em;
-            font-weight: bold;
-            background: #eee;
-            color: #666;
-            border: 1px solid #ccc;
-        }
-        .chapel-reward-badge.claimed {
-            background: #e6f4ea;
-            color: #2e8b57;
-            border-color: #2e8b57;
-        }
-
-        /* === RULES & GUIDE MODAL === */
-        .rules-modal-box {
-            max-width: 860px;
-            width: 95%;
-            max-height: 90vh;
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-        }
-        .rules-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--primary);
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            gap: 10px;
-        }
-        .rules-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-        .rules-nav-btn {
-            background: #e9e2d9;
-            color: var(--text-main);
-            border: 1px solid #cbbba8;
-            padding: 7px 11px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .rules-nav-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-        .rules-body {
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-right: 6px;
-            line-height: 1.55;
-            font-size: 0.94em;
-        }
-        .rules-section { display: none; }
-        .rules-section.active { display: block; }
-        .rules-card {
-            background: #fdfaf6;
-            border: 1px solid #dccfbe;
-            border-radius: 6px;
-            padding: 12px 14px;
-            margin-bottom: 12px;
-        }
-        .rules-card h4 {
-            margin: 0 0 8px 0;
-            color: var(--primary);
-            border-bottom: 1px solid #e6dacb;
-            padding-bottom: 4px;
-        }
-        .rules-example {
-            background: #f4f6f8;
-            border-left: 4px solid var(--primary);
-            padding: 10px 12px;
-            margin: 8px 0;
-            border-radius: 0 4px 4px 0;
-            font-size: 0.9em;
-        }
-        .rules-app-tip {
-            background: #e6f4ea;
-            border-left: 4px solid var(--secondary);
-            padding: 10px 12px;
-            margin: 8px 0;
-            border-radius: 0 4px 4px 0;
-            font-size: 0.9em;
-        }
-        .rules-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 8px 0;
-            font-size: 0.86em;
-        }
-        .rules-table th, .rules-table td {
-            border: 1px solid #ccc;
-            padding: 6px 8px;
-            text-align: left;
-            vertical-align: top;
-        }
-        .rules-table th {
-            background: #f0e6da;
-            color: var(--primary);
-        }
-        .rules-table tr:nth-child(even) td {
-            background: #fcfaf7;
-        }
-
-        @media (max-width: 768px) {
-            input, select, textarea {
-                font-size: 16px !important; /* Prevents iOS Safari auto-zoom */
-            }
-            div[style*="grid-template-columns: repeat(5, 1fr)"] {
-                grid-template-columns: 1fr 1fr !important;
-            }
-            .rules-modal-box {
-                width: 96%;
-                padding: 14px;
-            }
-            .rules-nav-btn {
-                flex: 1 1 46%;
-                text-align: center;
-            }
-            .rules-table {
-                font-size: 0.8em;
-            }
-        }
-    </style>
+    <link rel="icon" type="image/jpeg" href="assets/img/app-icon.jpg">
+    <link rel="apple-touch-icon" href="assets/img/app-icon.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/medieval-theme.css">
+    <script src="assets/icons/icons.js"></script>
+    <title>The Anarchy — Digital Companion (v0.9)</title>
 </head>
 <body>
-    
-    <!-- === INSERT ZONE B: HTML UI LAYOUT HERE === -->
-    <h2>
-        <span>The Anarchy Engine</span>
+<div class="app-shell">
+    <!-- === HEADER BANNER === -->
+    <header class="app-header">
+        <div class="app-brand">
+            <img src="assets/img/app-icon.jpg" alt="The Anarchy Crest" class="app-crest">
+            <div class="app-title-group">
+                <h1 class="app-title">The Anarchy Engine</h1>
+                <span class="app-subtitle">Medieval Board Game Companion</span>
+            </div>
+        </div>
         <div class="header-actions">
-            <button class="btn btn-rules" onclick="openRulesModal()">📖 Rules & Guide</button>
+            <button class="btn btn-rules" onclick="openRulesModal()"><span data-icon="scroll">📖</span> Rules &amp; Guide</button>
             <span id="gameControlBtns">
                 <button class="btn btn-undo" onclick="undoAction()">Undo Last</button>
-                <button class="btn" style="background: var(--warning);" onclick="resetRound()">Reset Round</button>
+                <button class="btn btn-undo" onclick="resetRound()">Reset Round</button>
                 <button class="btn btn-reset" onclick="newGame()">New Game</button>
             </span>
         </div>
-    </h2>
+    </header>
 
     <div class="panel">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -334,17 +55,17 @@
     <div id="rulesModal" class="modal-overlay" onclick="if(event.target === this) closeRulesModal();">
         <div class="modal-content rules-modal-box">
             <div class="rules-header">
-                <h3 style="border: none; margin: 0; color: var(--primary);">📖 The Anarchy — Rules & App Guide</h3>
+                <h3 style="border: none; margin: 0; color: var(--primary-dark); display:flex; align-items:center; gap:8px;"><span data-icon="scroll">📖</span> The Anarchy — Rules &amp; App Guide</h3>
                 <button class="btn btn-reset" style="margin: 0; padding: 6px 12px;" onclick="closeRulesModal()">Close ✕</button>
             </div>
             <div class="rules-nav">
-                <button id="rNav-overview" class="rules-nav-btn active" onclick="switchRulesSection('overview')">1. Overview & Flow</button>
+                <button id="rNav-overview" class="rules-nav-btn active" onclick="switchRulesSection('overview')">1. Overview &amp; Flow</button>
                 <button id="rNav-icons" class="rules-nav-btn" onclick="switchRulesSection('icons')">2. Icons Legend</button>
                 <button id="rNav-left" class="rules-nav-btn" onclick="switchRulesSection('left')">3. Left Sheet</button>
-                <button id="rNav-right" class="rules-nav-btn" onclick="switchRulesSection('right')">4. Right Sheet & Mini-Games</button>
+                <button id="rNav-right" class="rules-nav-btn" onclick="switchRulesSection('right')">4. Right Sheet &amp; Mini-Games</button>
                 <button id="rNav-castles" class="rules-nav-btn" onclick="switchRulesSection('castles')">5. Enemy Castles</button>
-                <button id="rNav-defence" class="rules-nav-btn" onclick="switchRulesSection('defence')">6. Castle Defence & Siege</button>
-                <button id="rNav-scoring" class="rules-nav-btn" onclick="switchRulesSection('scoring')">7. Scoring & Path Cards</button>
+                <button id="rNav-defence" class="rules-nav-btn" onclick="switchRulesSection('defence')">6. Castle Defence &amp; Siege</button>
+                <button id="rNav-scoring" class="rules-nav-btn" onclick="switchRulesSection('scoring')">7. Scoring &amp; Path Cards</button>
             </div>
             <div id="rulesContentContainer" class="rules-body">
 
@@ -352,20 +73,20 @@
                 <div id="rSec-overview" class="rules-section active">
                     <div class="rules-card">
                         <h4>Aim of the Game</h4>
-                        <p style="margin-top:0;"><strong>The Anarchy</strong> is played over <strong>5 Rounds</strong>. You play an English noble loyal to King Stephen, developing your domain, defending your castle against Anjevin attacks, and laying siege to Enemy Castles. The player with the most <strong>Victory Points (VP)</strong> from Attributes (🦁 Bravery, 👑 Loyalty, 💍 Influence, ✊🏽 Might), 5 Path Cards, minus 💔 Discontent penalties wins.</p>
+                        <p style="margin-top:0;"><strong>The Anarchy</strong> is played over <strong>5 Rounds</strong>. You play an English noble loyal to King Stephen, developing your domain, defending your castle against Anjevin attacks, and laying siege to Enemy Castles. The player with the most <strong>Victory Points (VP)</strong> from Attributes (<span data-icon="bravery">🦁</span> Bravery, <span data-icon="loyalty">👑</span> Loyalty, <span data-icon="influence">💍</span> Influence, <span data-icon="might">✊🏽</span> Might), 5 Path Cards, minus <span data-icon="discontent">💔</span> Discontent penalties wins.</p>
                     </div>
 
                     <div class="rules-card">
                         <h4>The 5 Phases of Each Round</h4>
                         <ol style="margin: 6px 0; padding-left: 20px;">
-                            <li><strong>Round Start — Attack Cards & Path Card Draft:</strong> Reshuffle Attack and Final Escalade decks. Deal <strong>1 Final Escalade Card</strong> (faceup, leftmost) plus Attack Cards equal to the Round number (Round 1 = 1 Attack + 1 Final Escalade; Round 5 = 5 Attacks + 1 Final Escalade). Spaces marked with a closed eye are placed facedown. Then draft 1 Path Card per player.
+                            <li><strong>Round Start — Attack Cards &amp; Path Card Draft:</strong> Reshuffle Attack and Final Escalade decks. Deal <strong>1 Final Escalade Card</strong> (faceup, leftmost) plus Attack Cards equal to the Round number (Round 1 = 1 Attack + 1 Final Escalade; Round 5 = 5 Attacks + 1 Final Escalade). Spaces marked with a closed eye are placed facedown. Then draft 1 Path Card per player.
                                 <div class="rules-example"><strong>Turn Order Example (Classic Mode with Tents):</strong> Players whose Tents are furthest right pick Path Cards first. If Red and Blue share the rightmost castle and Green holds the First Player Marker, clockwise from Green means Red picks first, then Blue, then Green, then Yellow (furthest behind).</div>
                             </li>
-                            <li><strong>Production:</strong> Gain all Workers & Resources shown on your newly chosen Path Card <em>plus</em> all filled circles on your Production Tracks.
+                            <li><strong>Production:</strong> Gain all Workers &amp; Resources shown on your newly chosen Path Card <em>plus</em> all filled circles on your Production Tracks.
                                 <div class="rules-example"><strong>Production Example:</strong> Starting Production gives 1 Serf, 1 Material, 1 Silver, 1 Food, and 2 Soldiers. If your Path Card shows 3 Serfs, 2 Craftsmen, 3 Materials, 4 Patrons, and 1 Silver, the app adds both together automatically when you click <strong>Start Round</strong>.</div>
                             </li>
-                            <li><strong>Actions Phase:</strong> Spend Workers and Resources simultaneously to fill tracks, construct & use Buildings, buy Wealth Wheel upgrades, play Domain Card mini-games, perform 2:1 Resource Trades, deploy Spies, or attack the current Round's Enemy Castle.</li>
-                            <li><strong>Castle Defence Phase:</strong> Pay Food equal to the Round number (+ Marching Army extra Food in Siege Mode), deploy remaining Craftsmen/Soldiers/Knights around N/E/S/W, discard leftover Workers & Resources, reveal facedown attacks, and resolve all attacks <strong>right to left</strong> (Final Escalade is always last).</li>
+                            <li><strong>Actions Phase:</strong> Spend Workers and Resources simultaneously to fill tracks, construct &amp; use Buildings, buy Wealth Wheel upgrades, play Domain Card mini-games, perform 2:1 Resource Trades, deploy Spies, or attack the current Round's Enemy Castle.</li>
+                            <li><strong>Castle Defence Phase:</strong> Pay Food equal to the Round number (+ Marching Army extra Food in Siege Mode), deploy remaining Craftsmen/Soldiers/Knights around N/E/S/W, discard leftover Workers &amp; Resources, reveal facedown attacks, and resolve all attacks <strong>right to left</strong> (Final Escalade is always last).</li>
                             <li><strong>Round End:</strong> Score Loyalty/Discontent against the Round's Determination (R1=1, R2=2, R3=2, R4=3, R5=4), convert surviving defenders into Serfs (1 Serf per 3 Strength), apply Classic Mode skipped-castle Discontent (or Siege Mode Bravery), refresh Muster Tokens, and advance to the next Round.</li>
                         </ol>
                     </div>
@@ -373,8 +94,8 @@
                     <div class="rules-card">
                         <h4>How This Digital App Works (Including iOS)</h4>
                         <div class="rules-app-tip">
-                            <strong>📱 Auto-Save & Controls:</strong> Every move automatically saves to your browser's local storage so locking your phone or switching apps will not erase your game. Use <strong>Undo Last</strong> (up to 20 steps), <strong>Reset Round</strong> (reverts to the start of the current Actions Phase), or <strong>New Game</strong> anytime. Opening this <strong>📖 Rules & Guide</strong> overlay never resets your current tab or inputs.<br><br>
-                            <strong>🍎 Best Way to Play on iPhone/iPad:</strong> Open the hosted link in <strong>Safari</strong> → tap the <strong>Share</strong> button → tap <strong>Add to Home Screen</strong>. It launches full-screen like a native app and works offline once loaded.
+                            <strong>Auto-Save &amp; Controls:</strong> Every move automatically saves to your browser's local storage so locking your phone or switching apps will not erase your game. Use <strong>Undo Last</strong> (up to 20 steps), <strong>Reset Round</strong> (reverts to the start of the current Actions Phase), or <strong>New Game</strong> anytime. Opening this <strong>Rules &amp; Guide</strong> overlay never resets your current tab or inputs.<br><br>
+                            <strong>Best Way to Play on iPhone/iPad:</strong> Open the hosted link in <strong>Safari</strong> → tap the <strong>Share</strong> button → tap <strong>Add to Home Screen</strong>. It launches full-screen with its medieval crest icon and works offline once loaded.
                         </div>
                     </div>
                 </div>
@@ -382,38 +103,38 @@
                 <!-- SECTION 2: ICONS LEGEND -->
                 <div id="rSec-icons" class="rules-section">
                     <div class="rules-card">
-                        <h4>App Emoji Iconography Reference</h4>
-                        <p style="margin-top:0;">Every track box, setup field, and modal in this app uses consistent icons matching the board game's iconography:</p>
+                        <h4>Custom Medieval Iconography Reference</h4>
+                        <p style="margin-top:0;">Every track box, resource row, setup card, and modal uses this unified set of custom medieval icons:</p>
                         <table class="rules-table">
                             <tr><th>Category</th><th>Icon &amp; Meaning</th><th>Notes</th></tr>
                             <tr>
                                 <td><strong>Workers</strong></td>
-                                <td>🟡 Serf &nbsp;|&nbsp; ⚫️ Craftsman &nbsp;|&nbsp; ⚪️ Patron &nbsp;|&nbsp; 🔴 Soldier &nbsp;|&nbsp; 🔵 Knight</td>
-                                <td>Defending Strength: ⚫️=1, 🔴=1, 🔵=2. Attacking Castles: 🔴=1, 🔵=2.</td>
+                                <td><span data-icon="serfs">🟡</span> Serf &nbsp;|&nbsp; <span data-icon="craftsmen">⚫️</span> Craftsman &nbsp;|&nbsp; <span data-icon="patrons">⚪️</span> Patron &nbsp;|&nbsp; <span data-icon="soldiers">🔴</span> Soldier &nbsp;|&nbsp; <span data-icon="knights">🔵</span> Knight</td>
+                                <td>Defending Strength: Craftsman=1, Soldier=1, Knight=2. Attacking Castles: Soldier=1, Knight=2.</td>
                             </tr>
                             <tr>
                                 <td><strong>Resources</strong></td>
-                                <td>🪵 Materials &nbsp;|&nbsp; 🪙 Silver &nbsp;|&nbsp; 🥖 Food &nbsp;|&nbsp; 📦 Any 1 Resource</td>
-                                <td>Only 🪵, 🪙, 🥖 count as Resources (eligible for 2:1 Trade &amp; 📦 choices).</td>
+                                <td><span data-icon="materials">🪵</span> Materials &nbsp;|&nbsp; <span data-icon="silver">🪙</span> Silver &nbsp;|&nbsp; <span data-icon="food">🥖</span> Food &nbsp;|&nbsp; <span data-icon="any">📦</span> Any 1 Resource</td>
+                                <td>Only Materials, Silver, and Food count as Resources (eligible for 2:1 Trade &amp; Any-Resource choices).</td>
                             </tr>
                             <tr>
                                 <td><strong>Production</strong></td>
-                                <td>🟨 Serf &nbsp;|&nbsp; ⬛️ Craft. &nbsp;|&nbsp; ⬜️ Patron &nbsp;|&nbsp; 🟥 Soldier &nbsp;|&nbsp; 🟦 Knight<br>🪓 Mat. &nbsp;|&nbsp; 💰 Silver &nbsp;|&nbsp; 🍜 Food</td>
-                                <td>Gained automatically every Production Phase. Caps: 🟡6, ⚫️3, 🪵5, ⚪️4, 🪙4, 🥖5, 🔴7, 🔵5.</td>
+                                <td><span data-icon="prod_serfs">🟨</span> Serf &nbsp;|&nbsp; <span data-icon="prod_craftsmen">⬛️</span> Craft. &nbsp;|&nbsp; <span data-icon="prod_patrons">⬜️</span> Patron &nbsp;|&nbsp; <span data-icon="prod_soldiers">🟥</span> Soldier &nbsp;|&nbsp; <span data-icon="prod_knights">🟦</span> Knight<br><span data-icon="prod_materials">🪓</span> Mat. &nbsp;|&nbsp; <span data-icon="prod_silver">💰</span> Silver &nbsp;|&nbsp; <span data-icon="prod_food">🍜</span> Food</td>
+                                <td>Gained automatically every Production Phase. Caps: Serfs 6, Craftsmen 3, Mat 5, Patrons 4, Silver 4, Food 5, Soldiers 7, Knights 5.</td>
                             </tr>
                             <tr>
                                 <td><strong>Attributes</strong></td>
-                                <td>🦁 Bravery &nbsp;|&nbsp; 👑 Loyalty &nbsp;|&nbsp; 💍 Influence &nbsp;|&nbsp; ✊🏽 Might<br>❤️ Joy &nbsp;|&nbsp; 💔 Discontent &nbsp;|&nbsp; ⚜️ Determination</td>
-                                <td>Top 4 score 1 VP each (max 24 each) and auto-grant milestone rewards. ❤️ cancels 💔 1-for-1.</td>
+                                <td><span data-icon="bravery">🦁</span> Bravery &nbsp;|&nbsp; <span data-icon="loyalty">👑</span> Loyalty &nbsp;|&nbsp; <span data-icon="influence">💍</span> Influence &nbsp;|&nbsp; <span data-icon="might">✊🏽</span> Might<br><span data-icon="joy">❤️</span> Joy &nbsp;|&nbsp; <span data-icon="discontent">💔</span> Discontent &nbsp;|&nbsp; <span data-icon="determination">⚜️</span> Determination</td>
+                                <td>Top 4 score 1 VP each (max 24 each) and auto-grant milestone rewards. Joy cancels Discontent 1-for-1.</td>
                             </tr>
                             <tr>
                                 <td><strong>Fortifications &amp; Cranes</strong></td>
-                                <td>🏛 Gate &nbsp;|&nbsp; 🏰 Towers &nbsp;|&nbsp; 🧱 Walls &nbsp;|&nbsp; 🌊 Moat<br>🪝 Small Crane &nbsp;|&nbsp; 🏗 Large Crane</td>
+                                <td><span data-icon="gate">🏛</span> Gate &nbsp;|&nbsp; <span data-icon="towers">🏰</span> Towers &nbsp;|&nbsp; <span data-icon="walls">🧱</span> Walls &nbsp;|&nbsp; <span data-icon="moat">🌊</span> Moat<br><span data-icon="crane_small">🪝</span> Small Crane &nbsp;|&nbsp; <span data-icon="crane_large">🏗</span> Large Crane</td>
                                 <td>Built via Left Sheet. Cranes unlock middle &amp; right sections of Fortifications and larger Buildings.</td>
                             </tr>
                             <tr>
                                 <td><strong>Leadership &amp; Specials</strong></td>
-                                <td>⚖️ Governance &nbsp;|&nbsp; 🗡 Warcraft &nbsp;|&nbsp; ✝️ Worship &nbsp;|&nbsp; 🎪 Entertainment<br>⚙️ Tactic &nbsp;|&nbsp; 🎺 Muster &nbsp;|&nbsp; 👁 Knowledge &nbsp;|&nbsp; 🍺 Beer &nbsp;|&nbsp; 🐎 Black Horse &nbsp;|&nbsp; 🎠 White Horse &nbsp;|&nbsp; 💀 Strong Attack</td>
+                                <td><span data-icon="governance">⚖️</span> Governance &nbsp;|&nbsp; <span data-icon="warcraft">🗡</span> Warcraft &nbsp;|&nbsp; <span data-icon="worship">✝️</span> Worship &nbsp;|&nbsp; <span data-icon="entertainment">🎪</span> Entertainment<br><span data-icon="tactic">⚙️</span> Tactic &nbsp;|&nbsp; <span data-icon="muster">🎺</span> Muster &nbsp;|&nbsp; <span data-icon="knowledge">👁</span> Knowledge &nbsp;|&nbsp; <span data-icon="beer">🍺</span> Beer &nbsp;|&nbsp; <span data-icon="black_horse">🐎</span> Black Horse &nbsp;|&nbsp; <span data-icon="white_horse">🎠</span> White Horse &nbsp;|&nbsp; <span data-icon="strong">💀</span> Strong Attack</td>
                                 <td>Horses &amp; Siege Weapons are never spent—only required once unlocked/built.</td>
                             </tr>
                         </table>
@@ -423,13 +144,13 @@
                 <!-- SECTION 3: LEFT SHEET -->
                 <div id="rSec-left" class="rules-section">
                     <div class="rules-card">
-                        <h4>Fortifications (🏛 Gate, 🏰 Towers, 🧱 Walls, 🌊 Moat)</h4>
-                        <p style="margin-top:0;">Tracks fill left-to-right. Middle sections require a constructed <strong>🪝 Small Crane</strong>; rightmost sections require a constructed <strong>🏗 Large Crane</strong> (from Siegecraft).</p>
+                        <h4>Fortifications (<span data-icon="gate">🏛</span> Gate, <span data-icon="towers">🏰</span> Towers, <span data-icon="walls">🧱</span> Walls, <span data-icon="moat">🌊</span> Moat)</h4>
+                        <p style="margin-top:0;">Tracks fill left-to-right. Middle sections require a constructed <strong><span data-icon="crane_small">🪝</span> Small Crane</strong>; rightmost sections require a constructed <strong><span data-icon="crane_large">🏗</span> Large Crane</strong> (from Siegecraft).</p>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>🏛 Gate (1 ⚫️ + 1 🪵):</strong> Increases South Gate value by +1 (max 6). Defends against Battering Rams.</li>
-                            <li><strong>🏰 Towers (1 ⚫️ + 1 🪵):</strong> Place or raise a corner Tower (NW, NE, SE, SW) up to max 2 each. Each Tower defends <em>both</em> adjacent sides against Ballistas.</li>
-                            <li><strong>🧱 Walls (1 ⚫️ + 1 🪵):</strong> Place or raise a Wall (N, E, S, W) up to max 4 each. <strong>Adjacency Rule:</strong> The difference between any two adjacent Walls can never exceed 1 (empty = 0).</li>
-                            <li><strong>🌊 Moat (1 🟡 or 1 🔴):</strong> Only every <strong>2nd box</strong> increases the Moat value (+1, max 6) and gives 1 🪵 Material. Defends against Siege Towers on all sides.</li>
+                            <li><strong><span data-icon="gate">🏛</span> Gate (1 <span data-icon="craftsmen">⚫️</span> + 1 <span data-icon="materials">🪵</span>):</strong> Increases South Gate value by +1 (max 6). Defends against Battering Rams.</li>
+                            <li><strong><span data-icon="towers">🏰</span> Towers (1 <span data-icon="craftsmen">⚫️</span> + 1 <span data-icon="materials">🪵</span>):</strong> Place or raise a corner Tower (NW, NE, SE, SW) up to max 2 each. Each Tower defends <em>both</em> adjacent sides against Ballistas.</li>
+                            <li><strong><span data-icon="walls">🧱</span> Walls (1 <span data-icon="craftsmen">⚫️</span> + 1 <span data-icon="materials">🪵</span>):</strong> Place or raise a Wall (N, E, S, W) up to max 4 each. <strong>Adjacency Rule:</strong> The difference between any two adjacent Walls can never exceed 1 (empty = 0).</li>
+                            <li><strong><span data-icon="moat">🌊</span> Moat (1 <span data-icon="serfs">🟡</span> or 1 <span data-icon="soldiers">🔴</span>):</strong> Only every <strong>2nd box</strong> increases the Moat value (+1, max 6) and gives 1 <span data-icon="materials">🪵</span> Material. Defends against Siege Towers on all sides.</li>
                         </ul>
                         <div class="rules-example"><strong>Wall Adjacency Example:</strong> If North=1, East=1, West=1, and South=0, you may upgrade <em>North</em> to 2 (adjacent to W=1 and E=1) or build <em>South</em> to 1. You <strong>cannot</strong> upgrade East or West to 2 yet because South is 0 (difference of 2). The app automatically disables invalid directions.</div>
                     </div>
@@ -437,17 +158,17 @@
                     <div class="rules-card">
                         <h4>Production Tracks, Prepared Tactics &amp; Free Trade</h4>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Quarry, Farms &amp; Training Grounds:</strong> Cost 1 🟡 Serf per box. Grant immediate resources/soldiers, Production upgrades, and +1 👑 Loyalty on the 13th (final) box.</li>
-                            <li><strong>Prepared Tactics (⚙️):</strong> First gain a Tactic Token on the Right Sheet's Tactics track, then click <strong>Unlock</strong> on Covers, Rocks, Hot Oil, Logs, or Bolts (Bolts also require a built 🏹 Ballista). Unlocking starts you with 1 prepared Tactic. Pay 1 🪵 Material anytime during Actions to prepare +1 more.</li>
-                            <li><strong>Free 2:1 Trade:</strong> Click <strong>Trade (2:1)</strong> in the top panel during Actions to trade any 2 Resources (🪵/🪙/🥖) for any 1 Resource. Workers cannot be traded.</li>
-                            <li><strong>Attribute Milestones:</strong> Reaching levels 2, 5, 8, 11, 14, 16, 18, 20, 22, and 24 on 🦁, 👑, 💍, or ✊🏽 automatically awards bonus Workers or Attributes (and can chain!). Points above 24 are wasted.</li>
+                            <li><strong>Quarry, Farms &amp; Training Grounds:</strong> Cost 1 <span data-icon="serfs">🟡</span> Serf per box. Grant immediate resources/soldiers, Production upgrades, and +1 <span data-icon="loyalty">👑</span> Loyalty on the 13th (final) box.</li>
+                            <li><strong>Prepared Tactics (<span data-icon="tactic">⚙️</span>):</strong> First gain a Tactic Token on the Right Sheet's Tactics track, then click <strong>Unlock</strong> on Covers, Rocks, Hot Oil, Logs, or Bolts (Bolts also require a built <span data-icon="ballista">🏹</span> Ballista). Unlocking starts you with 1 prepared Tactic. Pay 1 <span data-icon="materials">🪵</span> Material anytime during Actions to prepare +1 more.</li>
+                            <li><strong>Free 2:1 Trade:</strong> Click <strong>Trade (2:1)</strong> in the top panel during Actions to trade any 2 Resources for any 1 Resource. Workers cannot be traded.</li>
+                            <li><strong>Attribute Milestones:</strong> Reaching levels 2, 5, 8, 11, 14, 16, 18, 20, 22, and 24 on Bravery, Loyalty, Influence, or Might automatically awards bonus Workers or Attributes (and can chain!). Points above 24 are wasted.</li>
                         </ul>
                     </div>
 
                     <div class="rules-card">
-                        <h4>The Wealth Wheel (Spend 1 🪙 Silver)</h4>
-                        <p style="margin-top:0;">Split into 4 Quarters: <strong>Guildsmen</strong> (⚫️), <strong>Mercenaries</strong> (🔴/⚪️), <strong>Allies</strong> (🔵/⚪️/👑), and <strong>Siegecraft</strong>. You may only buy boxes adjacent (connected by white lines) to the center or to an already purchased box.</p>
-                        <div class="rules-example"><strong>Siegecraft Two-Step Example:</strong> First pay 1 🪙 Silver to <strong>Research</strong> a Crane or Siege Weapon (e.g., S4 Small Crane). Researching lets you continue researching deeper nodes (like S5 Catapult or S6 Battering Ram) even before building the crane. However, you must pay the ⚫️ Craftsmen + 🪵 Materials to <strong>Construct</strong> Small Crane before you can Construct Catapult, Battering Ram, or Large Crane.</div>
+                        <h4>The Wealth Wheel (Spend 1 <span data-icon="silver">🪙</span> Silver)</h4>
+                        <p style="margin-top:0;">Split into 4 Quarters: <strong>Guildsmen</strong> (<span data-icon="craftsmen">⚫️</span>), <strong>Mercenaries</strong> (<span data-icon="soldiers">🔴</span>/<span data-icon="patrons">⚪️</span>), <strong>Allies</strong> (<span data-icon="knights">🔵</span>/<span data-icon="patrons">⚪️</span>/<span data-icon="loyalty">👑</span>), and <strong>Siegecraft</strong>. You may only buy boxes adjacent to the center or to an already purchased box.</p>
+                        <div class="rules-example"><strong>Siegecraft Two-Step Example:</strong> First pay 1 Silver to <strong>Research</strong> a Crane or Siege Weapon (e.g., S4 Small Crane). Researching lets you continue researching deeper nodes (like S5 Catapult or S6 Battering Ram) even before building the crane. However, you must pay the Craftsmen + Materials to <strong>Construct</strong> Small Crane before you can Construct Catapult, Battering Ram, or Large Crane.</div>
                     </div>
                 </div>
 
@@ -456,14 +177,14 @@
                     <div class="rules-card">
                         <h4>Leadership Rows &amp; Buildings</h4>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Leadership Rows (⚖️ Governance, 🗡 Warcraft, ✝️ Worship, 🎪 Entertainment):</strong> Pay 1 ⚪️ Patron (or advance via Keep) to fill left-to-right (levels 1–9). Your filled level is your <strong>Measure</strong>, unlocking Buildings and mini-game tiers.</li>
+                            <li><strong>Leadership Rows (<span data-icon="governance">⚖️</span> Governance, <span data-icon="warcraft">🗡</span> Warcraft, <span data-icon="worship">✝️</span> Worship, <span data-icon="entertainment">🎪</span> Entertainment):</strong> Pay 1 <span data-icon="patrons">⚪️</span> Patron (or advance via Keep) to fill left-to-right (levels 1–9). Your filled level is your <strong>Measure</strong>, unlocking Buildings and mini-game tiers.</li>
                             <li><strong>Building Levels Rule:</strong> You must <strong>construct AND completely fill all boxes</strong> of a Small Building before constructing Medium, and completely fill Medium before constructing Large.</li>
-                            <li><strong>Keep (⚖️):</strong> Construct (⚫️+🪵 → +1 💍), then spend ⚪️ Patrons: Box 1 = 1 🔵 Knight, Box 2 = 1 📦 Resource Choice, Box 3 = +1 💍 Influence + free Leadership advance(s).</li>
-                            <li><strong>Mint (⚖️):</strong> Construct (⚫️+🪵), then spend 🟡 Serfs: Box 2 gives 1 🪙 Silver + 1 💰 Silver Prod + 1 💍 Influence.</li>
-                            <li><strong>Spies (⚖️):</strong> Spend 🪙 Silver to earn 💍 Influence &amp; 👁 Knowledge. Click <strong>Use Spy</strong> during Actions to reveal a facedown Attack Card: revealing your own gives info; assisting another player also grants <strong>+1 🦁 Bravery (max 3 assists per game)</strong>.</li>
-                            <li><strong>Tactics &amp; Ramparts (🗡):</strong> Tactics (⚪️/🔵) grant 1 🔴 Soldier + 1 ⚙️ Tactic Token. Ramparts (⚫️) grant 🔴 Soldiers and up to 3 🎺 Muster Tokens.</li>
-                            <li><strong>Stables (🗡):</strong> Fill all 3 boxes of Small Stables (🟡/🔴) for <strong>🐎 Black Horse</strong>; fill all 3 of Large Stables for <strong>🎠 White Horse</strong>.</li>
-                            <li><strong>Chapel (✝️):</strong> Once constructed (⚫️+🪵 → +1 💍; Small Chapel also unlocks Knight's Training), fill its <strong>🥖 Food, 🪵 Materials, and 🪙 Silver boxes in ANY order</strong>. Completing all 3 awards +1 ⚪️ Patron, +1 ⬜️ Patron Prod, and +1 💍 Influence.</li>
+                            <li><strong>Keep (<span data-icon="governance">⚖️</span>):</strong> Construct (Craftsman+Material → +1 Influence), then spend Patrons: Box 1 = 1 Knight, Box 2 = 1 Any Resource Choice, Box 3 = +1 Influence + free Leadership advance(s).</li>
+                            <li><strong>Mint (<span data-icon="governance">⚖️</span>):</strong> Construct (Craftsman+Material), then spend Serfs: Box 2 gives 1 Silver + 1 Silver Prod + 1 Influence.</li>
+                            <li><strong>Spies (<span data-icon="governance">⚖️</span>):</strong> Spend Silver to earn Influence &amp; Knowledge. Click <strong>Use Spy</strong> during Actions to reveal a facedown Attack Card: revealing your own gives info; assisting another player also grants <strong>+1 Bravery (max 3 assists per game)</strong>.</li>
+                            <li><strong>Tactics &amp; Ramparts (<span data-icon="warcraft">🗡</span>):</strong> Tactics (Patron/Knight) grant 1 Soldier + 1 Tactic Token. Ramparts (Craftsman) grant Soldiers and up to 3 Muster Tokens.</li>
+                            <li><strong>Stables (<span data-icon="warcraft">🗡</span>):</strong> Fill all 3 boxes of Small Stables (Serf/Soldier) for <strong><span data-icon="black_horse">🐎</span> Black Horse</strong>; fill all 3 of Large Stables for <strong><span data-icon="white_horse">🎠</span> White Horse</strong>.</li>
+                            <li><strong>Chapel (<span data-icon="worship">✝️</span>):</strong> Once constructed (Craftsman+Material → +1 Influence; Small Chapel also unlocks Knight's Training), fill its <strong><span data-icon="food">🥖</span> Food, <span data-icon="materials">🪵</span> Materials, and <span data-icon="silver">🪙</span> Silver boxes in ANY order</strong>. Completing all 3 awards +1 Patron, +1 Patron Prod, and +1 Influence.</li>
                         </ul>
                     </div>
 
@@ -471,14 +192,14 @@
                         <h4>Domain Card Mini-Games (Physical Deck + App Tracking)</h4>
                         <p style="margin-top:0;">Draw from your physical 24-card Domain Deck (reshuffle discard when empty) and record results in the app:</p>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Knight's Training (Row 1 — Requires Small Chapel):</strong> Pay 1 ⚪️ Patron → gain 1 🔵 Knight immediately, then draw 2, 3, or 4 Domain Cards. Count unique icons (mismatches): 2 = 1 🔴; 3 = 1 🔴 <em>or</em> 1 🟦 Knight Prod; 4 = 1 🔴 + 1 🟦 + 1 ✊🏽 Might.</li>
-                            <li><strong>St. Valentine's Festival (Row 2 — Worship):</strong> Pay 1 ⚪️ Patron, draw 2 cards (1st = Female 1–6, 2nd = Male 1–6). <em>Maypole Spin Rule:</em> If a drawn number is already filled, you may shift it ±1 (1 and 6 wrap around; does not chain). Enter your final chosen Female &amp; Male numbers in the app. Completing a matching pair awards 1 🟡 + 1 👑 (and +1 🟨 Serf Prod on pairs 2, 4, 6).</li>
-                            <li><strong>Michaelmas (Row 3 — Entertainment):</strong> Pay 1 🟡 Serf for 2 Input Credits (draw 2 cards). Place digits into any sum rows (same or different rows) and press ✓ when a row's two digits match its target (or any 2 digits in Unrestricted rows).
-                                <div class="rules-example"><strong>Michaelmas Example:</strong> You draw 7 and 4. Place 7 in the "12" row (waiting for a 5 later) and pair 4 with an existing 2 in the "6" row → click ✓ to claim 2 📦 Resource Choices!</div>
+                            <li><strong>Knight's Training (Row 1 — Requires Small Chapel):</strong> Pay 1 Patron → gain 1 Knight immediately, then draw 2, 3, or 4 Domain Cards. Count unique icons (mismatches): 2 = 1 Soldier; 3 = 1 Soldier <em>or</em> 1 Knight Prod; 4 = 1 Soldier + 1 Knight Prod + 1 Might.</li>
+                            <li><strong>St. Valentine's Festival (Row 2 — Worship):</strong> Pay 1 Patron, draw 2 cards (1st = Female 1–6, 2nd = Male 1–6). <em>Maypole Spin Rule:</em> If a drawn number is already filled, you may shift it ±1 (1 and 6 wrap around; does not chain). Enter your final chosen Female &amp; Male numbers in the app. Completing a matching pair awards 1 Serf + 1 Loyalty (and +1 Serf Prod on pairs 2, 4, 6).</li>
+                            <li><strong>Michaelmas (Row 3 — Entertainment):</strong> Pay 1 Serf for 2 Input Credits (draw 2 cards). Place digits into any sum rows (same or different rows) and press ✓ when a row's two digits match its target (or any 2 digits in Unrestricted rows).
+                                <div class="rules-example"><strong>Michaelmas Example:</strong> You draw 7 and 4. Place 7 in the "12" row (waiting for a 5 later) and pair 4 with an existing 2 in the "6" row → click ✓ to claim 2 Resource Choices!</div>
                             </li>
                             <li><strong>Tournaments (Row 4 — Entertainment):</strong> Pay Food (+ Silver on higher levels) for immediate entry rewards, then draw 2 cards (1st = You, 2nd = Opponent). A Lance hits if the other card's Shield is in a <em>different</em> slot. Hit without being hit = Win. Both hit or both miss = Tie (redraw up to 3 total draws; 3rd consecutive tie = Win!). Click <strong>I WON!</strong> or <strong>I LOST...</strong> in the app.</li>
-                            <li><strong>Brewhouse (Row 5 — Entertainment):</strong> Every 🍺 icon gained on the Entertainment track gives <strong>2 Brewhouse Tokens</strong> (draw 2 Domain Cards). Click the matching ingredient cells (W/H/Y/B) on the 4×4 grid. Completing any row or column brews <strong>+1 🍺 Beer</strong> for Castle Defence!</li>
-                            <li><strong>Lammas (Row 6 — Entertainment):</strong> Pay 1 🟡 Serf, draw 2 cards, select their 2 flag colors, and click dashed slots on Banners A/B/C to place them. Filling both flags on either side of a reward icon immediately grants 👑 Loyalty or ❤️ Joy.</li>
+                            <li><strong>Brewhouse (Row 5 — Entertainment):</strong> Every Beer icon gained on the Entertainment track gives <strong>2 Brewhouse Tokens</strong> (draw 2 Domain Cards). Click the matching ingredient cells (W/H/Y/B) on the 4×4 grid. Completing any row or column brews <strong>+1 <span data-icon="beer">🍺</span> Beer</strong> for Castle Defence!</li>
+                            <li><strong>Lammas (Row 6 — Entertainment):</strong> Pay 1 Serf, draw 2 cards, select their 2 flag colors, and click dashed slots on Banners A/B/C to place them. Filling both flags on either side of a reward icon immediately grants Loyalty or Joy.</li>
                         </ul>
                     </div>
                 </div>
@@ -489,7 +210,7 @@
                         <h4>Attacking Enemy Castles (Classic Mode Only)</h4>
                         <p style="margin-top:0;">Once per Round during Actions, you may attack the <strong>current Round's Enemy Castle</strong> (Round 1 = Castle 1 ... Round 5 = Castle 5). You cannot attack multiple castles in one Round.</p>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Requirements:</strong> Discard required 🥖 Food, have the required Horse (🐎/🎠) and constructed Siege Weapon (not spent—just owned), and discard 🔴 Soldiers (1 Str) and/or 🔵 Knights (2 Str) equal to or greater than the Castle's total Defence.</li>
+                            <li><strong>Requirements:</strong> Discard required <span data-icon="food">🥖</span> Food, have the required Horse (<span data-icon="black_horse">🐎</span>/<span data-icon="white_horse">🎠</span>) and constructed Siege Weapon (not spent—just owned), and discard <span data-icon="soldiers">🔴</span> Soldiers (1 Str) and/or <span data-icon="knights">🔵</span> Knights (2 Str) equal to or greater than the Castle's total Defence.</li>
                             <li><strong>Skipped Castles Extra Strength:</strong> If your Tent is behind earlier facedown castles, add the silver shield values of every facedown castle <em>to the right</em> of your Tent (do not count the space your Tent sits on). Enter that sum in the app's <strong>Extra Strength Req.</strong> field.</li>
                         </ul>
                         <div class="rules-example"><strong>Strength Example (Round 4):</strong> Castle 4 has base strength 5. Facedown Castle 2 has shield 1 and Castle 3 has shield 2.<br>
@@ -502,11 +223,11 @@
                         <h4>Overwhelm &amp; Campaign Discontent Penalty</h4>
                         <table class="rules-table">
                             <tr><th>Excess Strength Spent</th><th>Single Overwhelm Bonus (Pick Max 1 per Attack)</th></tr>
-                            <tr><td><strong>+2 Strength</strong></td><td>1 🥖 Food</td></tr>
-                            <tr><td><strong>+3 Strength</strong></td><td>1 🪵 Material <em>or</em> 1 🪙 Silver</td></tr>
-                            <tr><td><strong>+4 Strength</strong></td><td>1 🦁 Bravery <em>or</em> 1 ⚪️ Patron <em>or</em> 1 ⚫️ Craftsman</td></tr>
+                            <tr><td><strong>+2 Strength</strong></td><td>1 <span data-icon="food">🥖</span> Food</td></tr>
+                            <tr><td><strong>+3 Strength</strong></td><td>1 <span data-icon="materials">🪵</span> Material <em>or</em> 1 <span data-icon="silver">🪙</span> Silver</td></tr>
+                            <tr><td><strong>+4 Strength</strong></td><td>1 <span data-icon="bravery">🦁</span> Bravery <em>or</em> 1 <span data-icon="patrons">⚪️</span> Patron <em>or</em> 1 <span data-icon="craftsmen">⚫️</span> Craftsman</td></tr>
                         </table>
-                        <p style="margin-bottom:0;"><strong>Round-End Tent Penalty:</strong> At the end of each Round, you gain <strong>+1 💔 Discontent</strong> for each defeated/passed castle to the right of your Tent. Attacking the current Round's castle moves your Tent there and avoids this penalty completely.</p>
+                        <p style="margin-bottom:0;"><strong>Round-End Tent Penalty:</strong> At the end of each Round, you gain <strong>+1 <span data-icon="discontent">💔</span> Discontent</strong> for each defeated/passed castle to the right of your Tent. Attacking the current Round's castle moves your Tent there and avoids this penalty completely.</p>
                     </div>
                 </div>
 
@@ -515,26 +236,26 @@
                     <div class="rules-card">
                         <h4>Castle Defence Sequence (Step-by-Step)</h4>
                         <ol style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Pay Food:</strong> Discard 🥖 Food equal to the Round number (+ Red Ribbon Food in Siege Mode). Gain 1 💔 Discontent per missing Food.</li>
-                            <li><strong>Deploy Defenders:</strong> Place ⚫️ Craftsmen (1 Str), 🔴 Soldiers (1 Str), and 🔵 Knights (2 Str) on North, East, South, and West, then click <strong>Lock Deployment</strong>.</li>
-                            <li><strong>Discard Leftovers:</strong> All undeployed Workers and remaining Resources (except 🍺 Beer and 🎺 Muster Tokens) are automatically discarded when you lock deployment.</li>
+                            <li><strong>Pay Food:</strong> Discard <span data-icon="food">🥖</span> Food equal to the Round number (+ Red Ribbon Food in Siege Mode). Gain 1 <span data-icon="discontent">💔</span> Discontent per missing Food.</li>
+                            <li><strong>Deploy Defenders:</strong> Place <span data-icon="craftsmen">⚫️</span> Craftsmen (1 Str), <span data-icon="soldiers">🔴</span> Soldiers (1 Str), and <span data-icon="knights">🔵</span> Knights (2 Str) on North, East, South, and West, then click <strong>Lock Deployment</strong>.</li>
+                            <li><strong>Discard Leftovers:</strong> All undeployed Workers and remaining Resources (except <span data-icon="beer">🍺</span> Beer and <span data-icon="muster">🎺</span> Muster Tokens) are automatically discarded when you lock deployment.</li>
                             <li><strong>Queue &amp; Resolve Attacks Right-to-Left:</strong> Enter the Scenario Card's A–E numbers, queue all Attack Cards in right-to-left order (Final Escalade is always added last), then resolve one by one.</li>
-                            <li><strong>Combat Rules:</strong> Fortifications absorb damage first and never break. Prepared Tactics are optional (1 damage blocked each). Workers <em>must</em> absorb remaining damage even if a side still breaches! Knights taking 1 damage survive as <strong>🩸 Wounded Knights (1 Str)</strong>. Give <strong>🍺 Beer</strong> (+1 Str, max 1 per ⚫️/🔴) or spend <strong>🎺 Muster</strong> (move 1 worker to another side) between attacks.</li>
-                            <li><strong>Strong Attacks (💀):</strong> Fully defending a Strong Attack immediately grants <strong>+1 🦁 Bravery</strong>.</li>
+                            <li><strong>Combat Rules:</strong> Fortifications absorb damage first and never break. Prepared Tactics are optional (1 damage blocked each). Workers <em>must</em> absorb remaining damage even if a side still breaches! Knights taking 1 damage survive as <strong>Wounded Knights (1 Str)</strong>. Give <strong><span data-icon="beer">🍺</span> Beer</strong> (+1 Str, max 1 per Craftsman/Soldier) or spend <strong><span data-icon="muster">🎺</span> Muster</strong> (move 1 worker to another side) between attacks.</li>
+                            <li><strong>Strong Attacks (<span data-icon="strong">💀</span>):</strong> Fully defending a Strong Attack immediately grants <strong>+1 <span data-icon="bravery">🦁</span> Bravery</strong>.</li>
                         </ol>
                     </div>
 
                     <div class="rules-card">
                         <h4>Attack Types &amp; Exact Defences</h4>
                         <table class="rules-table">
-                            <tr><th>Attack Card</th><th>Targets</th><th>Fortification</th><th>Tactic (⚙️)</th><th>Workers?</th></tr>
-                            <tr><td><strong>Ladders</strong></td><td>1 Side</td><td>🧱 Wall on that side</td><td>Rocks</td><td>Yes</td></tr>
-                            <tr><td><strong>Final Escalade</strong></td><td>2 Sides</td><td>🧱 Walls on those sides</td><td>Rocks</td><td>Yes</td></tr>
-                            <tr><td><strong>Arrows</strong></td><td>3 Sides</td><td>🧱 Walls on those sides</td><td>None</td><td>Yes</td></tr>
-                            <tr><td><strong>Ballista</strong></td><td>2 Opposite Sides (N/S or E/W)</td><td>🏰 2 adjacent corner Towers per side</td><td>Bolts</td><td>Yes</td></tr>
-                            <tr><td><strong>Battering Ram</strong></td><td>South Only</td><td>🏛 Gate</td><td>Hot Oil</td><td>Yes</td></tr>
-                            <tr><td><strong>Siege Tower</strong></td><td>1 Side</td><td>🌊 Moat</td><td>Logs</td><td>Yes</td></tr>
-                            <tr><td><strong>Catapult / Trebuchet</strong></td><td>Entire Castle</td><td><em>None</em></td><td>Covers</td><td><strong>No</strong></td></tr>
+                            <tr><th>Attack Card</th><th>Targets</th><th>Fortification</th><th>Tactic (<span data-icon="tactic">⚙️</span>)</th><th>Workers?</th></tr>
+                            <tr><td><strong><span data-icon="ladders">🪜</span> Ladders</strong></td><td>1 Side</td><td><span data-icon="walls">🧱</span> Wall on that side</td><td>Rocks</td><td>Yes</td></tr>
+                            <tr><td><strong><span data-icon="ladders">🪜</span> Final Escalade</strong></td><td>2 Sides</td><td><span data-icon="walls">🧱</span> Walls on those sides</td><td>Rocks</td><td>Yes</td></tr>
+                            <tr><td><strong>Arrows</strong></td><td>3 Sides</td><td><span data-icon="walls">🧱</span> Walls on those sides</td><td>None</td><td>Yes</td></tr>
+                            <tr><td><strong><span data-icon="ballista">🏹</span> Ballista</strong></td><td>2 Opposite Sides (N/S or E/W)</td><td><span data-icon="towers">🏰</span> 2 adjacent corner Towers per side</td><td>Bolts</td><td>Yes</td></tr>
+                            <tr><td><strong><span data-icon="ram">🐏</span> Battering Ram</strong></td><td>South Only</td><td><span data-icon="gate">🏛</span> Gate</td><td>Hot Oil</td><td>Yes</td></tr>
+                            <tr><td><strong><span data-icon="siege_tower">🗼</span> Siege Tower</strong></td><td>1 Side</td><td><span data-icon="moat">🌊</span> Moat</td><td>Logs</td><td>Yes</td></tr>
+                            <tr><td><strong><span data-icon="catapult">☄️</span> Catapult / <span data-icon="trebuchet">🪨</span> Trebuchet</strong></td><td>Entire Castle</td><td><em>None</em></td><td>Covers</td><td><strong>No</strong></td></tr>
                         </table>
                         <div class="rules-example"><strong>Ballista Tower Example:</strong> A Ballista attacks North (3) and South (2). Your North defence uses <strong>NW Tower + NE Tower</strong> (NOT North Wall), plus optional Bolts and North Workers. Your South defence uses <strong>SW Tower + SE Tower</strong>, plus optional Bolts and South Workers.</div>
                     </div>
@@ -542,11 +263,11 @@
                     <div class="rules-card">
                         <h4>Aftermath, Swords to Ploughshares &amp; Siege Mode</h4>
                         <ul style="margin:6px 0; padding-left:20px;">
-                            <li><strong>Determination (⚜️):</strong> R1=1, R2=2, R3=2, R4=3, R5=4. Gain <strong>👑 Loyalty = Determination − Undefended Attacks</strong> (min 0), then gain <strong>💔 Discontent = Determination − Loyalty gained</strong>.
-                                <div class="rules-example"><strong>Round 3 Example (Determination = 2):</strong> 0 breaches = +2 👑, 0 💔 &nbsp;|&nbsp; 1 breach = +1 👑, +1 💔 &nbsp;|&nbsp; 2+ breaches = 0 👑, +2 💔.</div>
+                            <li><strong>Determination (<span data-icon="determination">⚜️</span>):</strong> R1=1, R2=2, R3=2, R4=3, R5=4. Gain <strong>Loyalty = Determination − Undefended Attacks</strong> (min 0), then gain <strong>Discontent = Determination − Loyalty gained</strong>.
+                                <div class="rules-example"><strong>Round 3 Example (Determination = 2):</strong> 0 breaches = +2 Loyalty, 0 Discontent &nbsp;|&nbsp; 1 breach = +1 Loyalty, +1 Discontent &nbsp;|&nbsp; 2+ breaches = 0 Loyalty, +2 Discontent.</div>
                             </li>
-                            <li><strong>Swords to Ploughshares:</strong> Surviving deployed workers are retired: gain <strong>+1 🟡 Serf per 3 Strength</strong> (⚫️=1, 🔴=1, 🩸 Wounded Knight=1, 🔵 Healthy Knight=2).</li>
-                            <li><strong>Siege Mode Differences:</strong> No Enemy Castles or Tents. Instead, each Round's Marching Army Card adds extra 🥖 Food to the Defence Phase cost, and rewards 🦁 Bravery tiers based on how many Attack Cards you successfully defended.</li>
+                            <li><strong>Swords to Ploughshares:</strong> Surviving deployed workers are retired: gain <strong>+1 <span data-icon="serfs">🟡</span> Serf per 3 Strength</strong> (Craftsman=1, Soldier=1, Wounded Knight=1, Healthy Knight=2).</li>
+                            <li><strong>Siege Mode Differences:</strong> No Enemy Castles or Tents. Instead, each Round's Marching Army Card adds extra Food to the Defence Phase cost, and rewards Bravery tiers based on how many Attack Cards you successfully defended.</li>
                         </ul>
                     </div>
                 </div>
@@ -555,10 +276,10 @@
                 <div id="rSec-scoring" class="rules-section">
                     <div class="rules-card">
                         <h4>Final Scoring Formula &amp; Discontent Penalty</h4>
-                        <p style="margin-top:0;"><strong>Total VP</strong> = 🦁 Bravery + 👑 Loyalty + 💍 Influence + ✊🏽 Might (each max 24) + Path Cards (0–3 VP each) − Discontent Penalty.</p>
-                        <p style="margin:6px 0;"><strong>Net Discontent</strong> = max(0, 💔 Discontent − ❤️ Joy). Joy cancels Discontent 1-for-1 and scores no VP on its own.</p>
+                        <p style="margin-top:0;"><strong>Total VP</strong> = <span data-icon="bravery">🦁</span> Bravery + <span data-icon="loyalty">👑</span> Loyalty + <span data-icon="influence">💍</span> Influence + <span data-icon="might">✊🏽</span> Might (each max 24) + Path Cards (0–3 VP each) − Discontent Penalty.</p>
+                        <p style="margin:6px 0;"><strong>Net Discontent</strong> = max(0, <span data-icon="discontent">💔</span> Discontent − <span data-icon="joy">❤️</span> Joy). Joy cancels Discontent 1-for-1 and scores no VP on its own.</p>
                         <table class="rules-table">
-                            <tr><th>Net 💔</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12+</th></tr>
+                            <tr><th>Net Discontent</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12+</th></tr>
                             <tr><th>VP Lost</th><td>0</td><td>-1</td><td>-2</td><td>-4</td><td>-6</td><td>-8</td><td>-10</td><td>-12</td><td>-14</td><td>-17</td><td>-21</td><td>-24</td><td>-27</td></tr>
                         </table>
                         <p style="margin:6px 0; font-size:0.88em;"><strong>Tie-Breakers:</strong> 1) Least Net Discontent &nbsp;→&nbsp; 2) Most leftover Workers.<br>
@@ -570,29 +291,29 @@
                         <table class="rules-table">
                             <tr><th>Path Card</th><th>Scores</th><th>1 VP / 2 VP / 3 VP</th></tr>
                             <tr><td><strong>Abbot</strong></td><td>Completed Chapel Levels (built &amp; all 3 boxes filled)</td><td>1 / 2 / 3</td></tr>
-                            <tr><td><strong>Advocate</strong></td><td>Final Net Discontent (💔 − ❤️)</td><td>5–6 / 3–4 / 0–2</td></tr>
+                            <tr><td><strong>Advocate</strong></td><td>Final Net Discontent (Discontent − Joy)</td><td>5–6 / 3–4 / 0–2</td></tr>
                             <tr><td><strong>Architect</strong></td><td>Completed Keep Levels (built &amp; all 3 boxes filled)</td><td>1 / 2 / 3</td></tr>
                             <tr><td><strong>Baron</strong></td><td>Completed Leadership Rows (all 9 boxes filled)</td><td>1 / 2 / 3</td></tr>
-                            <tr><td><strong>Bellwether</strong></td><td>Final 💍 Influence</td><td>10 / 15 / 20</td></tr>
-                            <tr><td><strong>Captain</strong></td><td>Collected 🎺 Muster Tokens</td><td>1 / 2 / 3</td></tr>
+                            <tr><td><strong>Bellwether</strong></td><td>Final Influence</td><td>10 / 15 / 20</td></tr>
+                            <tr><td><strong>Captain</strong></td><td>Collected Muster Tokens</td><td>1 / 2 / 3</td></tr>
                             <tr><td><strong>Champion</strong></td><td>Tournaments Won</td><td>2 / 3 / 4</td></tr>
-                            <tr><td><strong>Commander</strong></td><td>Final ✊🏽 Might</td><td>10 / 15 / 20</td></tr>
+                            <tr><td><strong>Commander</strong></td><td>Final Might</td><td>10 / 15 / 20</td></tr>
                             <tr><td><strong>Conqueror</strong></td><td>Enemy Castles Defeated</td><td>2 / 3 / 4</td></tr>
-                            <tr><td><strong>Defender</strong></td><td>Total Constructed 🧱 Wall Pips</td><td>6 / 11 / 16</td></tr>
+                            <tr><td><strong>Defender</strong></td><td>Total Constructed Wall Pips</td><td>6 / 11 / 16</td></tr>
                             <tr><td><strong>Emissary</strong></td><td>Times Assisted Others with Spies (removed in Solo)</td><td>1 / 2 / 3</td></tr>
-                            <tr><td><strong>Engineer</strong></td><td>Constructed 🏰 Towers / 🏛 Gate Pips (need both)</td><td>4/2 &nbsp;/&nbsp; 6/4 &nbsp;/&nbsp; 8/6</td></tr>
-                            <tr><td><strong>Excavator</strong></td><td>Constructed 🌊 Moat Level</td><td>2 / 4 / 6</td></tr>
+                            <tr><td><strong>Engineer</strong></td><td>Constructed Towers / Gate Pips (need both)</td><td>4/2 &nbsp;/&nbsp; 6/4 &nbsp;/&nbsp; 8/6</td></tr>
+                            <tr><td><strong>Excavator</strong></td><td>Constructed Moat Level</td><td>2 / 4 / 6</td></tr>
                             <tr><td><strong>Foreman</strong></td><td>Completed Quarry, Farms, &amp; Training Grounds (all 13 boxes)</td><td>1 / 2 / 3</td></tr>
                             <tr><td><strong>Mentor</strong></td><td>Completed Knight's Training Boxes</td><td>2 / 4 / 6</td></tr>
                             <tr><td><strong>Merrymaker</strong></td><td>Filled Lammas Colored Flags</td><td>6 / 8 / 10</td></tr>
                             <tr><td><strong>Monk</strong></td><td>Completed Michaelmas Sums (incl. unrestricted)</td><td>2 / 3 / 4</td></tr>
-                            <tr><td><strong>Partisan</strong></td><td>Final 👑 Loyalty</td><td>10 / 15 / 20</td></tr>
+                            <tr><td><strong>Partisan</strong></td><td>Final Loyalty</td><td>10 / 15 / 20</td></tr>
                             <tr><td><strong>Priest</strong></td><td>St. Valentine's Festival Pairs</td><td>2 / 3 / 4</td></tr>
                             <tr><td><strong>Recruiter</strong></td><td>Completed Guildsmen, Mercenaries, Allies Quarters</td><td>1 / 2 / 3</td></tr>
-                            <tr><td><strong>Scout</strong></td><td>Total Spies (👁 Knowledge) Gained (spent or unspent)</td><td>1 / 3 / 5</td></tr>
+                            <tr><td><strong>Scout</strong></td><td>Total Spies (Knowledge) Gained (spent or unspent)</td><td>1 / 3 / 5</td></tr>
                             <tr><td><strong>Silversmith</strong></td><td>Completed Mint Levels (built &amp; all 2 boxes filled)</td><td>1 / 2 / 3</td></tr>
-                            <tr><td><strong>Tactician</strong></td><td>Researched ⚙️ Tactics</td><td>2 / 3 / 4</td></tr>
-                            <tr><td><strong>Warrior</strong></td><td>Final 🦁 Bravery</td><td>10 / 15 / 20</td></tr>
+                            <tr><td><strong>Tactician</strong></td><td>Researched Tactics</td><td>2 / 3 / 4</td></tr>
+                            <tr><td><strong>Warrior</strong></td><td>Final Bravery</td><td>10 / 15 / 20</td></tr>
                             <tr><td><strong>Weaponsmith</strong></td><td>Constructed Siege Weapons (Cranes do NOT count)</td><td>2 / 4 / 6</td></tr>
                         </table>
                     </div>
@@ -956,75 +677,35 @@
 
     <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
         <div class="panel">
-            <h3>Resources</h3>
-            <div class="resource-row" style="font-size: 0.8em; color: #666; border-bottom: 2px solid var(--primary);">
+            <h3 class="panel-ribbon-title"><span data-icon="any">📦</span> Resources</h3>
+            <div class="resource-row" style="font-size: 0.8em; color: var(--text-muted); border-bottom: 2px solid var(--border-bronze);">
                 <b>Type</b><b>Current (+Prod)</b>
             </div>
             <div id="resourceContainer"></div>
         </div>
         <div class="panel">
-            <h3>Attributes</h3>
+            <h3 class="panel-ribbon-title"><span data-icon="loyalty">👑</span> Attributes</h3>
             <div id="attributeContainer"></div>
         </div>
         <div class="panel">
-            <h3 style="margin-bottom: 15px;">Castle State</h3>
-            
-            <!-- Schematic Castle Container -->
-            <div style="position: relative; width: 100%; max-width: 250px; height: 250px; margin: 0 auto; background: #fdfaf6; border: 1px solid var(--border-light); border-radius: 8px;">
-                
-                <!-- MOAT (Blue Square, North-East, outside the castle) -->
-                <div style="position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; background: #4a90e2; border: 2px solid #2c3e50; display: flex; justify-content: center; align-items: center; font-weight: bold; color: white; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);" title="Moat">
-                    <span id="moat-val" style="font-size: 1em;">0</span>
+            <h3 class="panel-ribbon-title"><span data-icon="castle">🏰</span> Castle State</h3>
+            <div class="castle-mount-stage">
+                <div class="castle-badge castle-badge-moat" title="Moat">
+                    <span data-icon="moat" data-size="sm">🌊</span><span id="moat-val">0</span>
                 </div>
 
-                <!-- NORTH WALL -->
-                <div style="position: absolute; top: 50px; left: 80px; right: 80px; height: 20px; background: #f0f0f0; border: 2px solid #999; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.85em; color: var(--primary);" title="North Wall">
-                    <span id="wall-n">0</span>
-                </div>
-                
-                <!-- SOUTH WALL -->
-                <div style="position: absolute; bottom: 60px; left: 80px; right: 80px; height: 20px; background: #f0f0f0; border: 2px solid #999; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.85em; color: var(--primary);" title="South Wall">
-                    <span id="wall-s">0</span>
-                </div>
-                
-                <!-- WEST WALL -->
-                <div style="position: absolute; top: 80px; bottom: 90px; left: 50px; width: 20px; background: #f0f0f0; border: 2px solid #999; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.85em; color: var(--primary);" title="West Wall">
-                    <span id="wall-w">0</span>
-                </div>
-                
-                <!-- EAST WALL -->
-                <div style="position: absolute; top: 80px; bottom: 90px; right: 50px; width: 20px; background: #f0f0f0; border: 2px solid #999; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.85em; color: var(--primary);" title="East Wall">
-                    <span id="wall-e">0</span>
-                </div>
+                <div class="castle-badge castle-badge-wall pos-wall-n" title="North Wall">N: <span id="wall-n">0</span></div>
+                <div class="castle-badge castle-badge-wall pos-wall-s" title="South Wall">S: <span id="wall-s">0</span></div>
+                <div class="castle-badge castle-badge-wall pos-wall-w" title="West Wall">W: <span id="wall-w">0</span></div>
+                <div class="castle-badge castle-badge-wall pos-wall-e" title="East Wall">E: <span id="wall-e">0</span></div>
 
-                <!-- NW TOWER -->
-                <div style="position: absolute; top: 40px; left: 40px; width: 40px; height: 40px; border-radius: 50%; background: #ffffff; border: 2px solid #666; display: flex; justify-content: center; align-items: center; font-weight: bold; color: var(--danger); box-shadow: inset 0 -2px 5px rgba(0,0,0,0.1);" title="North-West Tower">
-                    <span id="tower-nw">0</span>
-                </div>
+                <div class="castle-badge castle-badge-tower pos-nw" title="North-West Tower"><span id="tower-nw">0</span></div>
+                <div class="castle-badge castle-badge-tower pos-ne" title="North-East Tower"><span id="tower-ne">0</span></div>
+                <div class="castle-badge castle-badge-tower pos-sw" title="South-West Tower"><span id="tower-sw">0</span></div>
+                <div class="castle-badge castle-badge-tower pos-se" title="South-East Tower"><span id="tower-se">0</span></div>
 
-                <!-- NE TOWER -->
-                <div style="position: absolute; top: 40px; right: 40px; width: 40px; height: 40px; border-radius: 50%; background: #ffffff; border: 2px solid #666; display: flex; justify-content: center; align-items: center; font-weight: bold; color: var(--danger); box-shadow: inset 0 -2px 5px rgba(0,0,0,0.1);" title="North-East Tower">
-                    <span id="tower-ne">0</span>
-                </div>
-
-                <!-- SW TOWER -->
-                <div style="position: absolute; bottom: 50px; left: 40px; width: 40px; height: 40px; border-radius: 50%; background: #ffffff; border: 2px solid #666; display: flex; justify-content: center; align-items: center; font-weight: bold; color: var(--danger); box-shadow: inset 0 -2px 5px rgba(0,0,0,0.1);" title="South-West Tower">
-                    <span id="tower-sw">0</span>
-                </div>
-
-                <!-- SE TOWER -->
-                <div style="position: absolute; bottom: 50px; right: 40px; width: 40px; height: 40px; border-radius: 50%; background: #ffffff; border: 2px solid #666; display: flex; justify-content: center; align-items: center; font-weight: bold; color: var(--danger); box-shadow: inset 0 -2px 5px rgba(0,0,0,0.1);" title="South-East Tower">
-                    <span id="tower-se">0</span>
-                </div>
-
-                <!-- GATE (Square, bottom center, lower than South Wall) -->
-                <div style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); width: 35px; height: 35px; background: #ffffff; border: 2px solid #444; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1em; color: var(--secondary); border-radius: 2px;" title="Gate">
-                    <span id="gate-val">0</span>
-                </div>
-                
-                <!-- Inner Castle Label -->
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #ccc; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: 0.9em; pointer-events: none;">
-                    Inner Keep
+                <div class="castle-badge castle-badge-gate" title="South Gate">
+                    <span data-icon="gate" data-size="sm">🏛</span><span id="gate-val">0</span>
                 </div>
             </div>
         </div>
@@ -1032,10 +713,10 @@
 
     <!-- TABS -->
     <div class="tabs">
-        <button id="tabBtn-castles" class="tab-btn active" onclick="switchTab('castles')">Enemy Castles</button>
-        <button id="tabBtn-left" class="tab-btn" onclick="switchTab('left')">Left Sheet</button>
-        <button id="tabBtn-right" class="tab-btn" onclick="switchTab('right')">Right Sheet</button>
-        <button id="tabBtn-defence" class="tab-btn" style="background: var(--danger); color: white; display: none;" onclick="switchTab('defence')">Castle Defence</button>
+        <button id="tabBtn-castles" class="tab-btn active" onclick="switchTab('castles')"><span data-icon="castle">🏰</span> Enemy Castles</button>
+        <button id="tabBtn-left" class="tab-btn" onclick="switchTab('left')"><span data-icon="walls">🧱</span> Left Sheet</button>
+        <button id="tabBtn-right" class="tab-btn" onclick="switchTab('right')"><span data-icon="governance">⚖️</span> Right Sheet</button>
+        <button id="tabBtn-defence" class="tab-btn tab-btn-defence" style="display: none;" onclick="switchTab('defence')"><span data-icon="swords">⚔️</span> Castle Defence</button>
     </div>
 
     <!-- NEW: ENEMY CASTLES TAB -->
@@ -1079,84 +760,111 @@
     </div>
 
     <div id="tab-left" class="tab-content">
-        <h2>Left Sheet (Fortification & Production)</h2>
+        <h2>Left Sheet (Fortification &amp; Production)</h2>
 
         <!-- FORTIFICATION GROUP -->
-        <div style="background: #f4f6f8; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-            <h3 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 5px;">Fortification</h3>
-            <div id="tracks-fortification"></div>
+        <div class="sheet-group">
+            <div class="sheet-banner banner-fortification">
+                <h3 class="sheet-banner-title"><span data-icon="walls" data-size="md">🧱</span> Fortification</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-fortification"></div>
+            </div>
         </div>
 
         <!-- PRODUCTION GROUP -->
-        <div style="background: #fdfaf6; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-            <h3 style="margin-top: 0; color: #d99a29; border-bottom: 2px solid #d99a29; padding-bottom: 5px;">Production</h3>
-            <div id="tracks-production"></div>
+        <div class="sheet-group">
+            <div class="sheet-banner banner-production">
+                <h3 class="sheet-banner-title"><span data-icon="prod_materials" data-size="md">🪓</span> Production</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-production"></div>
+            </div>
         </div>
 
         <!-- TACTICS GROUP -->
-        <div style="background: #fdf2f2; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-            <h3 style="margin-top: 0; color: #8c2626; border-bottom: 2px solid #8c2626; padding-bottom: 5px;">Tactics Inventory</h3>
-            <div id="tacticsUI"></div>
+        <div class="sheet-group">
+            <div class="sheet-ribbon-header ribbon-tactics"><span data-icon="tactic" data-size="md">⚙️</span> Tactics Inventory</div>
+            <div class="sheet-group-body">
+                <div id="tacticsUI"></div>
+            </div>
         </div>
 
         <!-- WEALTH WHEEL GROUP -->
-        <div style="background: #f4fdf8; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-            <h3 style="margin-top: 0; color: #2e8b57; border-bottom: 2px solid #2e8b57; padding-bottom: 5px;">Wealth Wheel</h3>
-            <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
-                <button class="btn" style="padding: 15px;" onclick="openWheelModal('guildsmen')">Guildsmen</button>
-                <button class="btn" style="padding: 15px;" onclick="openWheelModal('mercenaries')">Mercenaries</button>
-                <button class="btn" style="padding: 15px;" onclick="openWheelModal('allies')">Allies</button>
-                <button class="btn" style="padding: 15px;" onclick="openWheelModal('siegecraft')">Siegecraft</button>
+        <div class="sheet-group">
+            <div class="sheet-ribbon-header ribbon-wheel"><span data-icon="silver" data-size="md">🪙</span> Wealth Wheel</div>
+            <div class="sheet-group-body">
+                <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <button class="btn" style="padding: 13px;" onclick="openWheelModal('guildsmen')"><span data-icon="craftsmen">⚫️</span> Guildsmen</button>
+                    <button class="btn" style="padding: 13px;" onclick="openWheelModal('mercenaries')"><span data-icon="soldiers">🔴</span> Mercenaries</button>
+                    <button class="btn" style="padding: 13px;" onclick="openWheelModal('allies')"><span data-icon="knights">🔵</span> Allies</button>
+                    <button class="btn" style="padding: 13px;" onclick="openWheelModal('siegecraft')"><span data-icon="catapult">☄️</span> Siegecraft</button>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <div id="tab-right" class="tab-content">
-    <h2>Right Sheet (Leadership & Buildings)</h2>
-    
-    <!-- GOVERNANCE GROUP -->
-    <div style="background: #f4f6f8; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-        <h3 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 5px;">Governance</h3>
-        <div id="tracks-governance"></div>
-        <div id="buildings-governance" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
-    </div>
+        <h2>Right Sheet (Leadership &amp; Buildings)</h2>
 
-    <!-- WARCRAFT GROUP -->
-    <div style="background: #fdf2f2; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-        <h3 style="margin-top: 0; color: #8c2626; border-bottom: 2px solid #8c2626; padding-bottom: 5px;">Warcraft</h3>
-        <div id="tracks-warcraft"></div>
-        <div id="buildings-warcraft" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
-    </div>
+        <!-- GOVERNANCE GROUP -->
+        <div class="sheet-group">
+            <div class="sheet-banner banner-governance">
+                <h3 class="sheet-banner-title"><span data-icon="governance" data-size="md">⚖️</span> Governance</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-governance"></div>
+                <div id="buildings-governance" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+            </div>
+        </div>
 
-    <!-- WORSHIP GROUP -->
-    <div style="background: #f4fdf8; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-        <h3 style="margin-top: 0; color: #2e8b57; border-bottom: 2px solid #2e8b57; padding-bottom: 5px;">Worship</h3>
-        <div id="tracks-worship"></div>
-        <div id="buildings-worship" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
-        
-        <h4 style="margin: 15px 0 5px 0; font-size: 0.9em; color:#555;">Worship Mini-Games</h4>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button class="btn mg-btn" id="btn-knights" onclick="openMiniGame('knights')">Knight's Training</button>
-            <button class="btn mg-btn" onclick="openMiniGame('valentines')">St. Valentine's Festival</button>
+        <!-- WARCRAFT GROUP -->
+        <div class="sheet-group">
+            <div class="sheet-banner banner-warcraft">
+                <h3 class="sheet-banner-title"><span data-icon="warcraft" data-size="md">🗡</span> Warcraft</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-warcraft"></div>
+                <div id="buildings-warcraft" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- WORSHIP GROUP -->
+        <div class="sheet-group">
+            <div class="sheet-banner banner-worship">
+                <h3 class="sheet-banner-title"><span data-icon="worship" data-size="md">✝️</span> Worship</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-worship"></div>
+                <div id="buildings-worship" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+
+                <h4 style="margin: 15px 0 6px 0; font-size: 0.9em; color: var(--text-muted); font-family: var(--font-display);">Worship Mini-Games</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="btn mg-btn" id="btn-knights" onclick="openMiniGame('knights')">Knight's Training</button>
+                    <button class="btn mg-btn" onclick="openMiniGame('valentines')">St. Valentine's Festival</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENTERTAINMENT GROUP -->
+        <div class="sheet-group">
+            <div class="sheet-banner banner-entertainment">
+                <h3 class="sheet-banner-title"><span data-icon="entertainment" data-size="md">🎪</span> Entertainment</h3>
+            </div>
+            <div class="sheet-group-body">
+                <div id="tracks-entertainment"></div>
+
+                <h4 style="margin: 15px 0 6px 0; font-size: 0.9em; color: var(--text-muted); font-family: var(--font-display);">Entertainment Mini-Games</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="btn mg-btn" onclick="openMiniGame('michaelmas')">Michaelmas</button>
+                    <button class="btn mg-btn" onclick="openMiniGame('tournaments')">Tournaments</button>
+                    <button class="btn mg-btn" onclick="openMiniGame('lammas')">Lammas</button>
+                    <button class="btn mg-btn" id="brewhouseBtn" onclick="openMiniGame('brewhouse')">Brewhouse</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- ENTERTAINMENT GROUP -->
-    <div style="background: #fdfaf6; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ccc;">
-        <h3 style="margin-top: 0; color: #d99a29; border-bottom: 2px solid #d99a29; padding-bottom: 5px;">Entertainment</h3>
-        <div id="tracks-entertainment"></div>
-        <!-- Entertainment has no constructable buildings! -->
-        
-        <h4 style="margin: 15px 0 5px 0; font-size: 0.9em; color:#555;">Entertainment Mini-Games</h4>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button class="btn mg-btn" onclick="openMiniGame('michaelmas')">Michaelmas</button>
-            <button class="btn mg-btn" onclick="openMiniGame('tournaments')">Tournaments</button>
-            <button class="btn mg-btn" onclick="openMiniGame('lammas')">Lammas</button>
-            <button class="btn mg-btn" id="brewhouseBtn" onclick="openMiniGame('brewhouse')">Brewhouse</button>
-        </div>
-    </div>
-    </div>
-    
     <div id="tab-defence" class="tab-content">
         <div class="grid">
             <div class="panel">
@@ -1239,6 +947,11 @@
         </h3>
         <div id="actionLog" class="log"></div>
     </div>
+
+    <footer class="app-footer">
+        Unofficial fan-made digital companion for tabletop play. Not affiliated with or endorsed by Garphill Games.
+    </footer>
+</div>
 
     <script>
         // === INSERT ZONE 1: GAME DATA & CONSTANTS HERE ===
@@ -1541,6 +1254,42 @@
             silver: 4, food: 5, soldiers: 7, knights: 5
         };
 
+        // Custom Medieval SVG Icon Helper (falls back to emoji if icons.js unavailable)
+        function ico(key, sizeClass) {
+            if (window.renderIcon && window.MEDIEVAL_ICONS && window.MEDIEVAL_ICONS[key]) {
+                return window.renderIcon(key, sizeClass || '');
+            }
+            const fallback = {
+                serfs: '🟡', craftsmen: '⚫️', patrons: '⚪️', soldiers: '🔴', knights: '🔵',
+                materials: '🪵', silver: '🪙', food: '🥖', any: '📦',
+                prod_serfs: '🟨', prod_craftsmen: '⬛️', prod_patrons: '⬜️', prod_soldiers: '🟥', prod_knights: '🟦',
+                prod_materials: '🪓', prod_silver: '💰', prod_food: '🍜',
+                bravery: '🦁', loyalty: '👑', influence: '💍', might: '✊🏽', joy: '❤️', discontent: '💔', determination: '⚜️',
+                gate: '🏛', towers: '🏰', walls: '🧱', moat: '🌊', crane_small: '🪝', crane_large: '🏗',
+                governance: '⚖️', warcraft: '🗡', worship: '✝️', entertainment: '🎪',
+                beer: '🍺', knowledge: '👁', muster: '🎺', tactic: '⚙️', strong: '💀', tournament: '🏆',
+                black_horse: '🐎', white_horse: '🎠', shield: '🛡️', castle: '🏰', swords: '⚔️', scroll: '📖', check: '✓'
+            };
+            return fallback[key] || '';
+        }
+
+        function repIco(key, count, sizeClass) {
+            let out = '';
+            const n = Math.max(0, count || 1);
+            for (let i = 0; i < n; i++) out += ico(key, sizeClass);
+            return out;
+        }
+
+        function hydrateStaticIcons() {
+            document.querySelectorAll('[data-icon]').forEach(el => {
+                const key = el.getAttribute('data-icon');
+                const size = el.getAttribute('data-size') || '';
+                if (window.renderIcon && window.MEDIEVAL_ICONS && window.MEDIEVAL_ICONS[key]) {
+                    el.innerHTML = window.renderIcon(key, size);
+                }
+            });
+        }
+
         // === INSERT ZONE 2: STATE MANAGEMENT HERE ===
         let state = getInitialState();
         let stateHistory = [];
@@ -1613,7 +1362,7 @@
                     lammas: { level: 0, paid: false, pendingFlags: [], banners: { A: [false, false, false, false], B: [false, false, false, false], C: [false, false, false, false] }, rewards: { A: [false, false, false], B: [false, false, false], C: [false, false, false] } }
                 },
 
-		stats: { emissaryAssists: 0, spiesSpent: 0, spiesGained: 0 }, // Tracks multiplayer assists, spent spies, and total spies gained
+		stats: { emissaryAssists: 0, spiesSpent: 0, spiesGained: 0 },
                 
                 // NEW: Enemy Castles Database
                 enemyCastles: {
@@ -1697,7 +1446,67 @@
             return true;
         }
 
-	// NEW: Emoji Translators
+        // Custom SVG Icon Translators (for DOM innerHTML) + Plain-Text Translators (for native title tooltips)
+        function getRewardIconHtml(rewards, sizeClass) {
+            if (!rewards || rewards.length === 0) return '';
+            let str = '';
+            rewards.forEach(r => {
+                if (r.type === 'resource') str += repIco(r.target, r.amount, sizeClass);
+                else if (r.type === 'attribute') str += repIco(r.target, r.amount, sizeClass);
+                else if (r.type === 'prod') str += repIco('prod_' + r.target, r.amount, sizeClass);
+                else if (r.type === 'beer') str += repIco('beer', r.amount, sizeClass);
+                else if (r.type === 'muster') str += ico('muster', sizeClass);
+                else if (r.type === 'knowledge') str += repIco('knowledge', r.amount, sizeClass);
+                else if (r.type === 'tactic') str += ico('tactic', sizeClass);
+                else if (r.type === 'special') str += ico(r.target, sizeClass);
+                else if (r.type === 'resource_choice') str += repIco('any', r.amount, sizeClass);
+                else if (r.type === 'track_advance') str += ico(r.target, sizeClass) || '⬆️';
+                else if (r.type === 'leadership_choice') str += ico('warcraft', 'sm') + ico('worship', 'sm') + ico('entertainment', 'sm');
+            });
+            return str;
+        }
+
+        function getVerboseRewardHtml(rewards) {
+            if (!rewards || rewards.length === 0) return 'None';
+            let parts = [];
+            rewards.forEach(r => {
+                let name = r.target ? r.target.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : '';
+                if (r.type === 'resource') parts.push(`${r.amount} ${ico(r.target, 'sm')} ${name}`);
+                else if (r.type === 'attribute') parts.push(`${r.amount} ${ico(r.target, 'sm')} ${name}`);
+                else if (r.type === 'prod') parts.push(`${r.amount} ${ico('prod_' + r.target, 'sm')} ${name} Production`);
+                else if (r.type === 'beer') parts.push(`${r.amount} ${ico('beer', 'sm')} Beer`);
+                else if (r.type === 'muster') parts.push(`1 ${ico('muster', 'sm')} Muster Token`);
+                else if (r.type === 'knowledge') parts.push(`${r.amount} ${ico('knowledge', 'sm')} Knowledge`);
+                else if (r.type === 'tactic') parts.push(`1 ${ico('tactic', 'sm')} Tactic`);
+                else if (r.type === 'special') parts.push(`1 ${ico(r.target, 'sm')} ${name}`);
+                else if (r.type === 'resource_choice') parts.push(`${r.amount} ${ico('any', 'sm')} Resource Choice`);
+                else if (r.type === 'track_advance') parts.push(`1 ${ico(r.target, 'sm')} ${name} Advance`);
+                else if (r.type === 'leadership_choice') parts.push(`1 ${ico('warcraft','sm')}/${ico('worship','sm')}/${ico('entertainment','sm')} Leadership Choice`);
+            });
+            return parts.join(', ');
+        }
+
+        function getVerboseCostHtml(cost) {
+            if (!cost || Object.keys(cost).length === 0) return 'None';
+            return Object.entries(cost).map(([k, v]) => {
+                if (k === 'serf_or_soldier') return `${v} ${ico('serfs','sm')}/${ico('soldiers','sm')} Serf or Soldier`;
+                if (k === 'patron_or_knight') return `${v} ${ico('patrons','sm')}/${ico('knights','sm')} Patron or Knight`;
+                let name = k.charAt(0).toUpperCase() + k.slice(1);
+                return `${v} ${ico(k, 'sm')} ${name}`.trim();
+            }).join(', ');
+        }
+
+        function getWheelNodeIconHtml(node) {
+            let str = '';
+            if (node.reward) {
+                if (node.reward.target) str += repIco(node.reward.target, node.reward.amount || 1, 'track');
+                if (node.reward.prod) str += repIco('prod_' + node.reward.prod, node.reward.prodAmount || 1, 'track');
+                if (node.reward.attr) str += repIco(node.reward.attr, node.reward.attrAmount || 1, 'track');
+            }
+            return str || node.label;
+        }
+
+        // Plain-text emoji translators (safe for HTML title="" attributes)
         function getRewardEmojiStr(rewards) {
             if (!rewards || rewards.length === 0) return '';
             let str = '';
@@ -1717,17 +1526,7 @@
             return str;
         }
 
-        function getCostEmojiStr(cost) {
-            if (!cost) return 'None';
-            return Object.entries(cost).map(([k,v]) => {
-                if (k==='serf_or_soldier') return `${v} 🟡/🔴`;
-                if (k==='patron_or_knight') return `${v} ⚪️/🔵`;
-                let em = gameEmojis.workers[k] || gameEmojis.resources[k] || '';
-                return `${v} ${em}`.trim();
-            }).join(', ');
-        }
-
-	function getVerboseRewardStr(rewards) {
+        function getVerboseRewardStr(rewards) {
             if (!rewards || rewards.length === 0) return '';
             let parts = [];
             rewards.forEach(r => {
@@ -1758,16 +1557,6 @@
             }).join(', ');
         }
 
-        function getWheelNodeEmoji(node) {
-            let str = '';
-            if (node.reward) {
-                if (node.reward.target) str += (gameEmojis.workers[node.reward.target] || gameEmojis.resources[node.reward.target]).repeat(node.reward.amount || 1);
-                if (node.reward.prod) str += gameEmojis.prod[node.reward.prod].repeat(node.reward.prodAmount || 1);
-                if (node.reward.attr) str += gameEmojis.attributes[node.reward.attr].repeat(node.reward.attrAmount || 1);
-            }
-            return str || node.label; // Fallback to text for Siegecraft as requested
-        }
-
 	function canAfford(cost) {
             for (let res in cost) { if (!state.resources[res] || state.resources[res].current < cost[res]) return false; }
             return true;
@@ -1790,8 +1579,6 @@
                     } else {
                         logMessage(`COMBO: Gained ${reward.amount} ${reward.target.toUpperCase()} (Now ${newLevel})`);
                     }
-
-                    // Check for milestones passed during this gain
                     if (attributeRewards[reward.target]) {
                         for (let level = oldLevel + 1; level <= newLevel; level++) {
                             if (attributeRewards[reward.target][level]) {
@@ -1941,9 +1728,8 @@
 
             state.pendingAction = { trackKey, step: nextStep };
             
-            // Use Verbose Translators for the Modal
-            let costStr = getVerboseCostStr(nextStep.cost);
-            let rewardStr = nextStep.rewards.length === 0 ? 'None' : getVerboseRewardStr(nextStep.rewards);
+            let costHtml = getVerboseCostHtml(nextStep.cost);
+            let rewardHtml = nextStep.rewards.length === 0 ? 'None' : getVerboseRewardHtml(nextStep.rewards);
 
             // Handle Dynamic OR Costs dropdown
             const orSelector = document.getElementById('orCostSelector');
@@ -1973,8 +1759,8 @@
             }
 
             document.getElementById('confirmActionTitle').innerText = `Advance ${config.name}?`;
-            document.getElementById('confirmActionCost').innerText = `Cost: ${costStr}`;
-            document.getElementById('confirmActionReward').innerText = `Reward: ${rewardStr}`;
+            document.getElementById('confirmActionCost').innerHTML = `Cost: ${costHtml}`;
+            document.getElementById('confirmActionReward').innerHTML = `Reward: ${rewardHtml}`;
             document.getElementById('actionConfirmModal').style.display = 'flex';
         }
 
@@ -1993,7 +1779,6 @@
                 const { lvlKey, resKey } = pending;
                 state.resources[resKey].current -= 1;
                 state.chapelSlots[lvlKey][resKey] = true;
-                // Keep state.tracks.chapel synced with total filled boxes
                 let totalFilled = 0;
                 ['small', 'medium', 'large'].forEach(lk => {
                     ['food', 'materials', 'silver'].forEach(rk => {
@@ -2152,9 +1937,9 @@
             document.getElementById('orCostSelector').style.display = 'none';
             document.getElementById('leadershipChoiceSelector').style.display = 'none';
             document.getElementById('confirmActionTitle').innerText = `Fill ${resKey.charAt(0).toUpperCase() + resKey.slice(1)} Box in ${lvlTitle}?`;
-            document.getElementById('confirmActionCost').innerText = `Cost: ${getVerboseCostStr({ [resKey]: 1 })}`;
-            document.getElementById('confirmActionReward').innerText = willComplete
-                ? `Reward: Completes ${lvlTitle}! 1 ⚪️ Patron, 1 ⬜️ Patrons Production, 1 💍 Influence`
+            document.getElementById('confirmActionCost').innerHTML = `Cost: ${getVerboseCostHtml({ [resKey]: 1 })}`;
+            document.getElementById('confirmActionReward').innerHTML = willComplete
+                ? `Reward: Completes ${lvlTitle}! 1 ${ico('patrons','sm')} Patron, 1 ${ico('prod_patrons','sm')} Patrons Production, 1 ${ico('influence','sm')} Influence`
                 : `Reward: Marks ${resKey.charAt(0).toUpperCase() + resKey.slice(1)} filled (fill all 3 resources in any order to claim Chapel reward)`;
             document.getElementById('actionConfirmModal').style.display = 'flex';
         }
@@ -2163,7 +1948,6 @@
             if (state.phase !== 'ACTIONS') return alert("You can only take actions during the Actions Phase!");
             const config = buildingConfigs[buildingId];
 
-            // 0. Check Previous Level Constructed AND Completely Filled
             const prevKey = getBuildingPrevKey(buildingId);
             if (prevKey && !isBuildingCompleted(prevKey)) {
                 return alert(`Prerequisite Not Met! You must construct AND fill all boxes in ${buildingConfigs[prevKey].name} before constructing ${config.name}.`);
@@ -2191,13 +1975,12 @@
 
             state.pendingBuild = config;
             
-            // Use Verbose Translators for the Modal
-            let costStr = getVerboseCostStr(config.cost);
-            let rewardStr = config.rewards.length === 0 ? 'Unlocks Track' : getVerboseRewardStr(config.rewards) + ' + Unlocks Track';
+            let costHtml = getVerboseCostHtml(config.cost);
+            let rewardHtml = config.rewards.length === 0 ? 'Unlocks Track' : getVerboseRewardHtml(config.rewards) + ' + Unlocks Track';
 
             document.getElementById('buildActionTitle').innerText = `Construct ${config.name}?`;
-            document.getElementById('buildActionCost').innerText = `Cost: ${costStr}`;
-            document.getElementById('buildActionReward').innerText = `Effect: ${rewardStr}`;
+            document.getElementById('buildActionCost').innerHTML = `Cost: ${costHtml}`;
+            document.getElementById('buildActionReward').innerHTML = `Effect: ${rewardHtml}`;
             
             document.getElementById('buildConfirmModal').style.display = 'flex';
         }
@@ -2241,8 +2024,8 @@
         function updateModalCounter(res, amt) { if(modalResourceState[res] + amt >= 0) { modalResourceState[res] += amt; renderModalCounters(); } }
         function renderModalCounters() {
             let html = '';
-            for (let res in modalResourceState) { 
-                html += `<div class="counter-row"><span class="resource-name">${res}</span><div class="counter-controls"><button class="counter-btn" onclick="updateModalCounter('${res}', -1)">-</button><span class="counter-val">${modalResourceState[res]}</span><button class="counter-btn" onclick="updateModalCounter('${res}', 1)">+</button></div></div>`; 
+            for (let res in modalResourceState) {
+                html += `<div class="counter-row"><span class="resource-name">${ico(res, 'md')} ${res}</span><div class="counter-controls"><button class="counter-btn" onclick="updateModalCounter('${res}', -1)">-</button><span class="counter-val">${modalResourceState[res]}</span><button class="counter-btn" onclick="updateModalCounter('${res}', 1)">+</button></div></div>`;
             }
             document.getElementById('modalCounters').innerHTML = html;
         }
@@ -2837,7 +2620,6 @@
                      <span style="color:var(--primary); font-weight:bold;">3 VP:</span> ${pcDb[nameKey][2]}`
                     : "Define level based on card rules.";
 
-                // Smart Auto-Calculate Engine (Rulebook-verified)
                 let autoScore = 0;
                 if (nameKey === "Abbot") autoScore = (isBuildingCompleted('chapel_small')?1:0) + (isBuildingCompleted('chapel_medium')?1:0) + (isBuildingCompleted('chapel_large')?1:0);
                 if (nameKey === "Advocate") { let d = Math.max(0, state.attributes.discontent - state.attributes.joy); if(d<=2) autoScore=3; else if(d<=4) autoScore=2; else if(d<=6) autoScore=1; else autoScore=0; }
@@ -2985,7 +2767,7 @@
                         let clickEvent = "";
                         
                         // Format the labels using Emojis!
-                        let displayLabel = getWheelNodeEmoji(node);
+                        let displayLabel = getWheelNodeIconHtml(node);
                         
                         if (isOwned) {
                             boxStyle += " background-color: var(--primary); color: #fff;";
@@ -3079,7 +2861,7 @@
                         // Base Box styling
                         let boxStyle = "border:1px solid var(--border-light); padding:10px; border-radius:4px; min-width:130px; display:flex; flex-direction:column; justify-content:space-between;";
                         // Add the Serf emoji to S1 and S7
-                        let serfIcon = (nodeId === 's1' || nodeId === 's7') ? ' 🟡' : '';
+                        let serfIcon = (nodeId === 's1' || nodeId === 's7') ? ' ' + ico('serfs', 'sm') : (nodeId === 's2' ? ' ' + ico('ladders','sm') : (nodeId === 's3' ? ' ' + ico('ballista','sm') : (nodeId === 's4' ? ' ' + ico('crane_small','sm') : (nodeId === 's5' ? ' ' + ico('catapult','sm') : (nodeId === 's6' ? ' ' + ico('ram','sm') : (nodeId === 's8' ? ' ' + ico('crane_large','sm') : (nodeId === 's9' ? ' ' + ico('siege_tower','sm') : (nodeId === 's10' ? ' ' + ico('trebuchet','sm') : ''))))))));
                         let innerHtml = `<strong style="font-size:0.85em;">${nodeId.toUpperCase()}: ${node.label}${serfIcon}</strong>`;
 
                         // Use Verbose Tooltips for Siegecraft
@@ -3687,7 +3469,6 @@
             // Pay cost
             for (let res in cost) state.resources[res].current -= cost[res];
             
-            // Grant immediate entry rewards via claimReward so attribute milestones trigger!
             claimReward({ type: 'resource', target: 'knights', amount: 1 });
             if (lvl >= 2) claimReward({ type: 'attribute', target: 'bravery', amount: 1 });
             if (lvl >= 4) claimReward({ type: 'attribute', target: 'influence', amount: 1 });
@@ -3942,9 +3723,9 @@
             ];
 
             let html = `
-                <div style="margin-bottom: 15px; padding: 10px; background: #f4f6f8; border: 1px solid #ccc; border-radius: 4px;">
-                    <label style="font-weight: bold; font-size: 1.1em; color: var(--danger);">⚔️ Select Game Mode:</label>
-                    <select id="gameModeSelect" style="width: 100%; padding: 8px; margin-top: 5px; font-size: 1em;" onchange="toggleGameModeUI()">
+                <div style="margin-bottom: 15px; padding: 12px; background: rgba(255,252,245,0.9); border: 1px solid var(--border-bronze); border-radius: 6px;">
+                    <label style="font-weight: bold; font-size: 1.05em; color: var(--danger); display:flex; align-items:center; gap:6px;">${ico('swords','md')} Select Game Mode:</label>
+                    <select id="gameModeSelect" style="width: 100%; padding: 8px; margin-top: 6px; font-size: 1em;" onchange="toggleGameModeUI()">
                         <option value="classic">🏰 Classic Mode (Attack Enemy Castles)</option>
                         <option value="siege">🛡️ Siege Mode (No Castles, Marching Army Attacks)</option>
                     </select>
@@ -3954,47 +3735,46 @@
 
             for (let i = 0; i < 5; i++) {
                 let d = defaults[i];
-                html += `<div style="border: 1px solid var(--primary); padding: 10px; border-radius: 4px; background: #fff; margin-bottom: 10px;">
-                    <h4 style="margin: 0 0 10px 0; color: var(--primary);">🏰 Castle ${i + 1}</h4>
+                html += `<div style="border: 1px solid var(--border-bronze); padding: 12px; border-radius: 6px; background: rgba(255,252,245,0.92); margin-bottom: 10px;">
+                    <h4 style="margin: 0 0 10px 0; color: var(--primary-dark); font-family: var(--font-display); display:flex; align-items:center; gap:6px;">${ico('castle','md')} Castle ${i + 1}</h4>
                     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;">
-                        <div><label style="font-size: 0.8em;">🛡️ Total Strength</label><input type="number" id="cSetup_${i}_str" min="0" value="${d.str}" style="width: 100%; padding: 4px;"></div>
-                        <div><label style="font-size: 0.8em;">${gameEmojis.resources.food} Food Req</label><input type="number" id="cSetup_${i}_food" min="0" value="${d.food}" style="width: 100%; padding: 4px;"></div>
-                        <div><label style="font-size: 0.8em;">${gameEmojis.actions.black_horse}/${gameEmojis.actions.white_horse} Req Horse</label><select id="cSetup_${i}_horse" style="width: 100%; padding: 4px;"><option value="none" ${d.horse==='none'?'selected':''}>None</option><option value="black" ${d.horse==='black'?'selected':''}>${gameEmojis.actions.black_horse} Black Horse</option><option value="white" ${d.horse==='white'?'selected':''}>${gameEmojis.actions.white_horse} White Horse</option></select></div>
-                        <div><label style="font-size: 0.8em;">${gameEmojis.actions.tactic} Req Siege</label><select id="cSetup_${i}_siege" style="width: 100%; padding: 4px;"><option value="none">None</option><option value="s2" ${d.siege==='s2'?'selected':''}>🪜 Ladders</option><option value="s3" ${d.siege==='s3'?'selected':''}>🏹 Ballista</option><option value="s5" ${d.siege==='s5'?'selected':''}>☄️ Catapult</option><option value="s6" ${d.siege==='s6'?'selected':''}>🐏 Battering Ram</option><option value="s9" ${d.siege==='s9'?'selected':''}>🗼 Siege Tower</option><option value="s10" ${d.siege==='s10'?'selected':''}>🪨 Trebuchet</option></select></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('shield','sm')} Total Strength</label><input type="number" id="cSetup_${i}_str" min="0" value="${d.str}" style="width: 100%; padding: 5px; margin-top:3px;"></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('food','sm')} Food Req</label><input type="number" id="cSetup_${i}_food" min="0" value="${d.food}" style="width: 100%; padding: 5px; margin-top:3px;"></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('black_horse','sm')}${ico('white_horse','sm')} Req Horse</label><select id="cSetup_${i}_horse" style="width: 100%; padding: 5px; margin-top:3px;"><option value="none" ${d.horse==='none'?'selected':''}>None</option><option value="black" ${d.horse==='black'?'selected':''}>🐎 Black Horse</option><option value="white" ${d.horse==='white'?'selected':''}>🎠 White Horse</option></select></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('catapult','sm')} Req Siege</label><select id="cSetup_${i}_siege" style="width: 100%; padding: 5px; margin-top:3px;"><option value="none">None</option><option value="s2" ${d.siege==='s2'?'selected':''}>🪜 Ladders</option><option value="s3" ${d.siege==='s3'?'selected':''}>🏹 Ballista</option><option value="s5" ${d.siege==='s5'?'selected':''}>☄️ Catapult</option><option value="s6" ${d.siege==='s6'?'selected':''}>🐏 Battering Ram</option><option value="s9" ${d.siege==='s9'?'selected':''}>🗼 Siege Tower</option><option value="s10" ${d.siege==='s10'?'selected':''}>🪨 Trebuchet</option></select></div>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                        <div><label style="font-size: 0.8em;">${gameEmojis.attributes.bravery} Rew: Bravery</label><input type="number" id="cSetup_${i}_brav" min="0" value="${d.brav}" style="width: 100%; padding: 4px;"></div>
-                        <div><label style="font-size: 0.8em;">${gameEmojis.attributes.might} Rew: Might</label><input type="number" id="cSetup_${i}_might" min="0" value="${d.might}" style="width: 100%; padding: 4px;"></div>
-                        <div><label style="font-size: 0.8em;">${gameEmojis.resources.any} Res Amount (Any)</label><input type="number" id="cSetup_${i}_resAmt" min="0" value="${d.res}" style="width: 100%; padding: 4px;"></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('bravery','sm')} Rew: Bravery</label><input type="number" id="cSetup_${i}_brav" min="0" value="${d.brav}" style="width: 100%; padding: 5px; margin-top:3px;"></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('might','sm')} Rew: Might</label><input type="number" id="cSetup_${i}_might" min="0" value="${d.might}" style="width: 100%; padding: 5px; margin-top:3px;"></div>
+                        <div><label style="font-size: 0.8em; font-weight:bold;">${ico('any','sm')} Res Amount (Any)</label><input type="number" id="cSetup_${i}_resAmt" min="0" value="${d.res}" style="width: 100%; padding: 5px; margin-top:3px;"></div>
                     </div>
                 </div>`;
             }
             html += `</div>`;
 
-            // Siege Mode Setup Grid
             html += `<div id="siegeSetupFields" style="display:none;">`;
             for (let i = 0; i < 5; i++) {
-                html += `<div style="border: 1px solid var(--danger); padding: 10px; border-radius: 4px; background: #fff; margin-bottom: 10px;">
-                    <h4 style="margin: 0 0 10px 0; color: var(--danger);">${gameEmojis.actions.strong} Round ${i + 1} Marching Army</h4>
-                    <div style="margin-bottom: 10px;"><label style="font-size: 0.85em; font-weight:bold;">${gameEmojis.resources.food} Red Ribbon Extra Food Req: </label><input type="number" id="sSetup_${i}_food" min="0" value="0" style="width: 60px; padding: 4px;"></div>
+                html += `<div style="border: 1px solid var(--danger); padding: 12px; border-radius: 6px; background: rgba(255,252,245,0.92); margin-bottom: 10px;">
+                    <h4 style="margin: 0 0 10px 0; color: var(--danger); font-family: var(--font-display); display:flex; align-items:center; gap:6px;">${ico('strong','md')} Round ${i + 1} Marching Army</h4>
+                    <div style="margin-bottom: 10px;"><label style="font-size: 0.85em; font-weight:bold;">${ico('food','sm')} Red Ribbon Extra Food Req: </label><input type="number" id="sSetup_${i}_food" min="0" value="0" style="width: 65px; padding: 4px;"></div>
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-                        <div style="background: #f9f4ef; padding: 5px; border-radius:4px;">
+                        <div style="background: #f6ede0; padding: 6px; border-radius:4px; border:1px solid #d7c3a3;">
                             <label style="font-size: 0.8em; font-weight:bold;">Tier 1</label><br>
-                            <input type="number" id="sSetup_${i}_t1_def" min="1" value="5" style="width: 45px; padding: 2px; text-align:center;"> 🛡️ Def =
-                            <input type="number" id="sSetup_${i}_t1_brav" min="0" value="4" style="width: 45px; padding: 2px; text-align:center;"> ${gameEmojis.attributes.bravery} Brav
+                            <input type="number" id="sSetup_${i}_t1_def" min="1" value="5" style="width: 45px; padding: 3px; text-align:center;"> ${ico('shield','sm')} Def =
+                            <input type="number" id="sSetup_${i}_t1_brav" min="0" value="4" style="width: 45px; padding: 3px; text-align:center;"> ${ico('bravery','sm')} Brav
                         </div>
-                        <div style="background: #f9f4ef; padding: 5px; border-radius:4px;">
+                        <div style="background: #f6ede0; padding: 6px; border-radius:4px; border:1px solid #d7c3a3;">
                             <label style="font-size: 0.8em; font-weight:bold;">Tier 2</label><br>
-                            <input type="number" id="sSetup_${i}_t2_def" min="1" value="4" style="width: 45px; padding: 2px; text-align:center;"> 🛡️ Def =
-                            <input type="number" id="sSetup_${i}_t2_brav" min="0" value="3" style="width: 45px; padding: 2px; text-align:center;"> ${gameEmojis.attributes.bravery} Brav
+                            <input type="number" id="sSetup_${i}_t2_def" min="1" value="4" style="width: 45px; padding: 3px; text-align:center;"> ${ico('shield','sm')} Def =
+                            <input type="number" id="sSetup_${i}_t2_brav" min="0" value="3" style="width: 45px; padding: 3px; text-align:center;"> ${ico('bravery','sm')} Brav
                         </div>
-                        <div style="background: #f9f4ef; padding: 5px; border-radius:4px;">
+                        <div style="background: #f6ede0; padding: 6px; border-radius:4px; border:1px solid #d7c3a3;">
                             <label style="font-size: 0.8em; font-weight:bold;">Tier 3</label><br>
-                            <input type="number" id="sSetup_${i}_t3_def" min="1" value="3" style="width: 45px; padding: 2px; text-align:center;"> 🛡️ Def =
-                            <input type="number" id="sSetup_${i}_t3_brav" min="0" value="2" style="width: 45px; padding: 2px; text-align:center;"> ${gameEmojis.attributes.bravery} Brav
+                            <input type="number" id="sSetup_${i}_t3_def" min="1" value="3" style="width: 45px; padding: 3px; text-align:center;"> ${ico('shield','sm')} Def =
+                            <input type="number" id="sSetup_${i}_t3_brav" min="0" value="2" style="width: 45px; padding: 3px; text-align:center;"> ${ico('bravery','sm')} Brav
                         </div>
                     </div>
-                    <div style="font-size:0.75em; color:#666; margin-top:5px; font-style:italic;">(Set 'Def' to 99 if a tier is not used on this card)</div>
+                    <div style="font-size:0.75em; color: var(--text-muted); margin-top:5px; font-style:italic;">(Set 'Def' to 99 if a tier is not used on this card)</div>
                 </div>`;
             }
             html += `</div>`;
@@ -4332,43 +4112,39 @@
 
             let resHtml = '';
             for (let res in state.resources) {
-                let em = gameEmojis.workers[res] || gameEmojis.resources[res] || '';
-                let prodEm = gameEmojis.prod[res] || '';
+                let iconHtml = ico(res, 'md');
                 let prodHtml = '';
-                
-                // Hide production for beer and knowledge
                 if (res !== 'beer' && res !== 'knowledge') {
-                    prodHtml = ` <span style="color: #2e8b57; font-size: 0.9em; margin-left: 5px;">(+${state.resources[res].prod} ${prodEm})</span>`;
+                    prodHtml = ` <span style="color: #2a6b41; font-size: 0.9em; margin-left: 5px; display:inline-flex; align-items:center; gap:2px;">(+${state.resources[res].prod} ${ico('prod_' + res, 'sm')})</span>`;
                 }
-
-                resHtml += `<div class="resource-row"><span class="resource-name">${em} ${res}</span><span><strong>${state.resources[res].current}</strong>${prodHtml}</span></div>`;
+                resHtml += `<div class="resource-row"><span class="resource-name">${iconHtml} ${res}</span><span style="display:inline-flex; align-items:center;"><strong>${state.resources[res].current}</strong>${prodHtml}</span></div>`;
             }
             document.getElementById('resourceContainer').innerHTML = resHtml;
 
             let attrHtml = '';
             for (let attr in state.attributes) {
-                let em = gameEmojis.attributes[attr] || '';
+                let iconHtml = ico(attr, 'md');
                 if (attr === 'discontent' || attr === 'joy') {
-                    attrHtml += `<div class="resource-row"><span class="resource-name">${em} ${attr}</span><span style="font-weight: bold;">${state.attributes[attr]}</span></div>`;
+                    attrHtml += `<div class="resource-row"><span class="resource-name">${iconHtml} ${attr}</span><span style="font-weight: bold; font-size: 1.05em;">${state.attributes[attr]}</span></div>`;
                 } else {
-                    let nextLvl = "-"; let nextRewStr = "Maxed"; let current = state.attributes[attr];
+                    let nextLvl = "-"; let nextRewHtml = "Maxed"; let current = state.attributes[attr];
                     if (current < 24) {
                         for (let lvl = current + 1; lvl <= 24; lvl++) {
                             if (attributeRewards[attr] && attributeRewards[attr][lvl]) {
                                 nextLvl = lvl;
                                 const rew = attributeRewards[attr][lvl];
-                                nextRewStr = getRewardEmojiStr([rew]);
+                                nextRewHtml = getRewardIconHtml([rew], 'sm');
                                 break;
                             }
                         }
                     }
-                    attrHtml += `<div class="resource-row" style="display:flex; flex-direction:column; padding: 8px 0; border-bottom: 1px solid var(--border-light);">
-                        <div style="display:flex; justify-content:space-between;">
-                            <span class="resource-name" style="color:var(--primary);">${em} ${attr}</span>
-                            <span style="font-weight: bold; font-size:1.1em;">${current}</span>
+                    attrHtml += `<div class="resource-row" style="display:flex; flex-direction:column; align-items:stretch; padding: 7px 4px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="resource-name" style="color:var(--primary-dark);">${iconHtml} ${attr}</span>
+                            <span style="font-weight: bold; font-size:1.12em;">${current}</span>
                         </div>
-                        <div style="text-align:right; font-size:0.75em; color:#666; margin-top:2px;">
-                            Next Reward at ${nextLvl}: <strong style="color:var(--secondary); font-size: 1.2em;">${nextRewStr}</strong>
+                        <div style="text-align:right; font-size:0.76em; color: var(--text-muted); margin-top:2px;">
+                            Next Reward at ${nextLvl}: <strong style="color:var(--secondary);">${nextRewHtml}</strong>
                         </div>
                     </div>`;
                 }
@@ -4398,9 +4174,9 @@
                             const slots = state.chapelSlots[lvl.id];
                             const isDone = isChapelLevelComplete(lvl.id);
                             const slotDefs = [
-                                { key: 'food', label: '🥖 Food' },
-                                { key: 'materials', label: '🪵 Materials' },
-                                { key: 'silver', label: '🪙 Silver' }
+                                { key: 'food', label: `${ico('food','sm')} Food` },
+                                { key: 'materials', label: `${ico('materials','sm')} Materials` },
+                                { key: 'silver', label: `${ico('silver','sm')} Silver` }
                             ];
                             let slotsHtml = '';
                             slotDefs.forEach(sd => {
@@ -4408,13 +4184,15 @@
                                 const canClick = !filled && state.phase === 'ACTIONS';
                                 const cls = filled ? 'chapel-slot filled' : (canClick ? 'chapel-slot available' : 'chapel-slot');
                                 const clk = canClick ? `onclick="promptChapelSlot('${lvl.id}', '${sd.key}')"` : '';
-                                slotsHtml += `<button type="button" class="${cls}" ${clk} ${filled ? 'disabled' : ''}>${filled ? '✓ ' : ''}${sd.label}</button>`;
+                                slotsHtml += `<button type="button" class="${cls}" ${clk} ${filled ? 'disabled' : ''}>${filled ? ico('check','sm') + ' ' : ''}${sd.label}</button>`;
                             });
                             const badgeCls = isDone ? 'chapel-reward-badge claimed' : 'chapel-reward-badge';
-                            const badgeTxt = isDone ? '✓ Claimed: ⚪️+⬜️+💍' : 'Complete all 3 → ⚪️+⬜️+💍';
+                            const badgeTxt = isDone
+                                ? `${ico('check','sm')} Claimed: ${ico('patrons','sm')}${ico('prod_patrons','sm')}${ico('influence','sm')}`
+                                : `Complete all 3 → ${ico('patrons','sm')}${ico('prod_patrons','sm')}${ico('influence','sm')}`;
                             chapelHtml += `<div class="chapel-level-card">
                                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                                    <strong style="color:var(--primary); font-size:0.9em;">✝️ ${lvl.name} <span style="font-weight:normal; color:#666; font-size:0.85em;">(fill in any order)</span></strong>
+                                    <strong style="color:var(--primary-dark); font-size:0.92em; font-family:var(--font-display);">${ico('worship','sm')} ${lvl.name} <span style="font-weight:normal; font-family:var(--font-ui); color:var(--text-muted); font-size:0.85em;">(fill in any order)</span></strong>
                                     <span class="${badgeCls}">${badgeTxt}</span>
                                 </div>
                                 <div class="chapel-slots-row">${slotsHtml}</div>
@@ -4426,8 +4204,6 @@
                 }
 
                 let visibleSteps = config.steps.length;
-
-                // Truncate unbuilt building tracks dynamically
                 if (['keep', 'stables', 'mint'].includes(key)) {
                     visibleSteps = 0;
                     if (state.buildings[`${key}_small`]) visibleSteps += (key === 'mint' ? 2 : 3);
@@ -4435,39 +4211,28 @@
                     if (state.buildings[`${key}_large`]) visibleSteps += (key === 'mint' ? 2 : 3);
                 }
 
-                // Render the track if it has visible steps
                 if (visibleSteps > 0) {
-                    // Generate the Use Spy button only if the current track is 'spies'
-                    let spyButtonHtml = (key === 'spies') 
-                        ? `<button class="btn" style="padding: 2px 8px; font-size: 0.75em; margin-left: 10px; background: var(--primary);" onclick="openSpyModal()">Use Spy</button>` 
+                    let spyButtonHtml = (key === 'spies')
+                        ? `<button class="btn" style="padding: 3px 9px; font-size: 0.76em; margin-left: 8px;" onclick="openSpyModal()">${ico('knowledge','sm')} Use Spy</button>`
                         : '';
-                    
-                    // NEW: Grab the specific Leadership Emoji if this is a main leadership track
-                    let leadEmoji = gameEmojis.leadership[key] ? gameEmojis.leadership[key] + ' ' : '';
-                        
-                    // MODIFIED: Inject the leadership emoji and spy button next to the config.name
-                    let tHtml = `<div class="track-container" style="margin-bottom:15px;"><div class="track-name" style="width:100%; margin-bottom:5px;">${leadEmoji}${config.name} ${spyButtonHtml}</div><div style="display:flex; flex-wrap:wrap; gap:5px;">`;
-                    
+
+                    let leadIcon = gameEmojis.leadership[key] ? ico(key, 'sm') : (gameEmojis.fortifications[key] ? ico(key, 'sm') : '');
+                    let tHtml = `<div class="track-container"><div class="track-name">${leadIcon} ${config.name} ${spyButtonHtml}</div><div style="display:flex; flex-wrap:wrap; gap:5px;">`;
+
                     config.steps.slice(0, visibleSteps).forEach((step, index) => {
                         const isFilled = index < state.tracks[key];
                         const isNext = index === state.tracks[key] && state.phase === 'ACTIONS';
-                        let boxStyle = isFilled ? 'track-box filled' : 'track-box';
+                        let boxClass = isFilled ? 'track-box filled' : (isNext ? 'track-box next-step' : 'track-box');
                         let clickEvent = isNext ? `onclick="promptTrackAction('${key}')"` : '';
-                        let hoverStyle = isNext ? 'cursor: pointer; border-color: var(--warning); background-color: #fff; box-shadow: 0 0 5px var(--warning);' : '';
-                        
-                        // Use Verbose Hover Tooltips
+
                         let costStr = getVerboseCostStr(step.cost);
                         let rewardStrText = step.rewards.length === 0 ? 'None' : getVerboseRewardStr(step.rewards);
-                        
-                        // NEW: Inject Fortification rewards dynamically, restricting Moat to every 2nd box!
+
                         let fortEmoji = gameEmojis.fortifications[key];
                         let providesFort = false;
                         if (fortEmoji) {
-                            if (key === 'moat') {
-                                if (index % 2 === 1) providesFort = true; // Only every two levels
-                            } else {
-                                providesFort = true; // Gate, Towers, Walls apply to every box
-                            }
+                            if (key === 'moat') { if (index % 2 === 1) providesFort = true; }
+                            else providesFort = true;
                         }
 
                         if (providesFort) {
@@ -4479,18 +4244,16 @@
                         if (step.reqTrack) titleStr += ` | Requires ${step.reqTrack.toUpperCase()} Lvl ${step.reqLevel}`;
                         if (step.reqCrane) titleStr += ` | Requires ${step.reqCrane.toUpperCase()} Crane`;
 
-                        // Display Emojis inside the box, or stay totally empty if no rewards!
-                        let displayLabel = isFilled ? '❌' : getRewardEmojiStr(step.rewards);
-                        
-                        // Inject Fortification Emojis directly into the empty track boxes!
+                        let displayLabel = isFilled ? ico('check', 'track') : getRewardIconHtml(step.rewards, 'track');
                         if (!isFilled && providesFort) {
-                            displayLabel = displayLabel ? fortEmoji + displayLabel : fortEmoji;
+                            let fortIcon = ico(key, 'track');
+                            displayLabel = displayLabel ? fortIcon + displayLabel : fortIcon;
                         }
-                        
-                        tHtml += `<div class="${boxStyle}" style="${hoverStyle}" ${clickEvent} title="${titleStr}">${displayLabel}</div>`;
+
+                        tHtml += `<div class="${boxClass}" ${clickEvent} title="${titleStr}">${displayLabel}</div>`;
                     });
                     tHtml += `</div></div>`;
-                    
+
                     if (config.sheet === 'left') leftTracks[config.group] += tHtml;
                     else rightTracks[config.group] += tHtml;
                 }
@@ -4499,14 +4262,13 @@
             // Render Unbuilt Building Action Tiles
             for (const [bKey, bConfig] of Object.entries(buildingConfigs)) {
                 if (!state.buildings[bKey]) {
-                    // Only show the next sequential tier
                     let canShow = true;
                     if (bKey.includes('medium')) canShow = state.buildings[bKey.replace('medium', 'small')];
                     if (bKey.includes('large')) {
                         if (bKey.includes('stables')) canShow = state.buildings[bKey.replace('large', 'small')];
                         else canShow = state.buildings[bKey.replace('large', 'medium')];
                     }
-                    
+
                     if (canShow) {
                         let group = 'governance';
                         if (bConfig.reqTrack === 'warcraft') group = 'warcraft';
@@ -4516,17 +4278,17 @@
                         const prevKey = getBuildingPrevKey(bKey);
                         const prevComplete = !prevKey || isBuildingCompleted(prevKey);
 
-                        let costStr = getVerboseCostStr(bConfig.cost);
-                        let reqStr = `Req: ${gameEmojis.leadership[bConfig.reqTrack] || ''} ${bConfig.reqTrack.toUpperCase()} ${bConfig.reqLevel}`;
-                        if (bConfig.reqCrane) reqStr += ` | ${gameEmojis.cranes[bConfig.reqCrane]} ${bConfig.reqCrane.toUpperCase()} Crane`;
-                        if (!prevComplete) reqStr += ` | <span style="color:var(--danger); font-weight:bold;">Fill ${buildingConfigs[prevKey].name} first</span>`;
+                        let costHtml = getVerboseCostHtml(bConfig.cost);
+                        let reqHtml = `Req: ${ico(bConfig.reqTrack, 'sm')} ${bConfig.reqTrack.toUpperCase()} ${bConfig.reqLevel}`;
+                        if (bConfig.reqCrane) reqHtml += ` | ${ico('crane_' + bConfig.reqCrane, 'sm')} ${bConfig.reqCrane.toUpperCase()} Crane`;
+                        if (!prevComplete) reqHtml += ` | <span style="color:var(--danger); font-weight:bold;">Fill ${buildingConfigs[prevKey].name} first</span>`;
 
-                        rightBuildings[group] += `<div style="background:#fff; border:1px solid var(--primary); padding:10px; border-radius:4px; display:flex; justify-content:space-between; align-items:center; gap:8px; ${prevComplete ? '' : 'opacity:0.75;'}">
+                        rightBuildings[group] += `<div style="background:rgba(255,252,245,0.92); border:1px solid var(--border-bronze); padding:10px 12px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; ${prevComplete ? '' : 'opacity:0.75;'}">
                             <div>
-                                <strong style="display:block; color:var(--primary);">${bConfig.name}</strong>
-                                <span style="font-size:0.75em; color:#666;">Cost: ${costStr} | ${reqStr}</span>
+                                <strong style="display:block; color:var(--primary-dark); font-family:var(--font-display);">${bConfig.name}</strong>
+                                <span style="font-size:0.78em; color:var(--text-muted);">Cost: ${costHtml} | ${reqHtml}</span>
                             </div>
-                            <button class="btn" style="padding:5px 10px; font-size:0.8em;" ${prevComplete ? '' : 'disabled'} onclick="promptBuild('${bKey}')">Construct</button>
+                            <button class="btn" style="padding:6px 11px; font-size:0.82em;" ${prevComplete ? '' : 'disabled'} onclick="promptBuild('${bKey}')">Construct</button>
                         </div>`;
                     }
                 }
@@ -4585,9 +4347,9 @@
                 document.getElementById('deploy-avail-knights').innerText = state.resources.knights.current;
 
                 // NEW: Render the Global Beer & Muster Pool Header
-                let depHtml = `<div style="background: #e6f4ea; padding: 10px; border-radius: 4px; margin-bottom: 10px; font-weight: bold; font-size: 0.9em; display:flex; justify-content:space-between; border: 1px solid var(--secondary);">
-                    <span>🍺 Beer Available: <span style="color:var(--primary); font-size: 1.2em;">${state.resources.beer.current}</span></span>
-                    <span>🎺 Muster: <span style="color:var(--danger); font-size: 1.2em;">${state.muster.active} Active</span> / ${state.muster.inactive} Inactive</span>
+                let depHtml = `<div style="background: #e6f2ea; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-weight: bold; font-size: 0.9em; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border: 1px solid var(--secondary);">
+                    <span>${ico('beer','md')} Beer Available: <span style="color:var(--primary-dark); font-size: 1.15em;">${state.resources.beer.current}</span></span>
+                    <span>${ico('muster','md')} Muster: <span style="color:var(--danger); font-size: 1.15em;">${state.muster.active} Active</span> / ${state.muster.inactive} Inactive</span>
                 </div>`;
                 
                 const sides = ['n', 'e', 's', 'w'];
@@ -4799,6 +4561,7 @@
         // ==========================================
         // INITIALIZATION
         // ==========================================
+        hydrateStaticIcons();
         if (loadPersistedGame()) {
             logMessage("Restored saved session.");
             if (state.phase === 'DEFENCE') switchTab('defence');

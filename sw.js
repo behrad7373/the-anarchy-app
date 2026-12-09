@@ -1,5 +1,21 @@
-const CACHE_NAME = 'the-anarchy-app-v08';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'the-anarchy-app-v09';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/css/medieval-theme.css',
+  './assets/icons/icons.js',
+  './assets/img/app-icon.jpg',
+  './assets/img/castle-mount.jpg',
+  './assets/img/parchment-bg.jpg',
+  './assets/img/wood-bg.jpg',
+  './assets/img/banner-fortification.jpg',
+  './assets/img/banner-production.jpg',
+  './assets/img/banner-governance.jpg',
+  './assets/img/banner-warcraft.jpg',
+  './assets/img/banner-worship.jpg',
+  './assets/img/banner-entertainment.jpg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -1,10 +1,11 @@
-const CACHE_NAME = 'the-anarchy-app-v09';
+const CACHE_NAME = 'the-anarchy-app-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/css/medieval-theme.css',
   './assets/icons/icons.js',
+  './assets/data/game-data.js',
   './assets/img/app-icon.jpg',
   './assets/img/castle-mount.jpg',
   './assets/img/parchment-bg.jpg',
